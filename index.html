@@ -38,6 +38,18 @@ input[type=number]{width:90px;height:44px;box-sizing:border-box}
 .lv .t{font-weight:600;min-width:0}
 .lv .v{color:var(--muted);font-size:.78rem}
 .lv .st{font-size:.95rem;white-space:nowrap}
+.heroart{width:100%;height:auto;display:block;border-radius:16px;margin-bottom:8px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.heroart .hq text{animation:hq 4s ease-in-out infinite}.heroart .hq text:nth-child(2){animation-delay:-1.3s}.heroart .hq text:nth-child(3){animation-delay:-2.6s}
+.heroart .hbulb{animation:hb 2.6s ease-in-out infinite}
+@keyframes hq{0%,100%{transform:translateY(0);opacity:.95}50%{transform:translateY(-6px);opacity:.6}}
+@keyframes hb{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.heroart *{animation:none!important}}
+.zbanner{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(120deg,#1d2440,#0c0c12 70%)}
+.zbanner>svg{width:56px;height:56px;flex:none}.zbanner>div{flex:1;min-width:0}.zbanner h2{font-size:1.25rem}
+.z2 .zbanner{background:linear-gradient(120deg,#3a2a05,#0c0c12 70%)}.z3 .zbanner{background:linear-gradient(120deg,#3d0a10,#0c0c12 70%)}
+.lv .code{display:flex;flex-direction:column;align-items:center;gap:2px}
+.lv .code .ic{width:44px;height:44px;background:#1b1b22;border-radius:10px;padding:3px;box-sizing:border-box}
+.lv .code small{font-size:.72rem}
 .lv.locked{opacity:.38}
 .lv.given{border-color:var(--red)}
 .lv.done{border-color:#3a3a3a}
@@ -284,23 +296,91 @@ const app=$("#app");
 const parkMusic=()=>{const b=$("#musicBtn");if(b)document.body.appendChild(b)};
 const placeMusic=()=>{const b=$("#musicBtn"),h=app.querySelector(".topbar")||app.querySelector(".hero");if(b&&h)h.appendChild(b)};
 
+/* ====== HÌNH MINH HỌA TRANG NGOÀI ====== */
+const HERO_SVG=`<svg class="heroart" viewBox="0 0 360 190" role="img" aria-label="Thám tử cầm kính lúp dưới ánh đèn đường">
+<defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1f3a"/><stop offset="1" stop-color="#07070b"/></linearGradient>
+<radialGradient id="hcone" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffd60a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd60a" stop-opacity="0"/></radialGradient></defs>
+<rect width="360" height="190" rx="16" fill="url(#hsky)"/>
+<g fill="#fff" opacity=".7"><circle cx="40" cy="24" r="1"/><circle cx="120" cy="14" r="1.2"/><circle cx="210" cy="30" r=".9"/><circle cx="250" cy="12" r="1"/><circle cx="90" cy="44" r=".8"/><circle cx="340" cy="70" r="1"/></g>
+<circle cx="300" cy="44" r="24" fill="#f4e9c1"/><circle cx="292" cy="38" r="4" fill="#e2d3a0"/><circle cx="306" cy="52" r="3" fill="#e2d3a0"/>
+<path d="M0 150 V112 h22 v-20 h18 v20 h14 V98 h26 v52Z M230 150 V96 h20 v-14 h16 v14 h18 v-30 h24 v30 h14 v18 h38 V150Z" fill="#13131c"/>
+<g fill="#ffd60a" opacity=".75"><rect x="28" y="100" width="4" height="5"/><rect x="62" y="106" width="4" height="5"/><rect x="70" y="118" width="4" height="5"/><rect x="238" y="104" width="4" height="5"/><rect x="292" y="76" width="4" height="5"/><rect x="300" y="92" width="4" height="5"/><rect x="292" y="108" width="4" height="5"/><rect x="340" y="124" width="4" height="5"/></g>
+<rect y="150" width="360" height="40" rx="0" fill="#0b0b0f"/><rect y="186" width="360" height="4" fill="#0b0b0f"/>
+<path d="M104 48 L40 184 L170 184Z" fill="url(#hcone)"/>
+<rect x="100" y="48" width="4" height="138" fill="#2c2c36"/><path d="M92 40 h20 l-4 10 h-12Z" fill="#3a3a48"/><circle cx="102" cy="52" r="4" fill="#ffe680"/>
+<g class="hq"><text x="40" y="78" font-family="Oswald,Impact,sans-serif" font-size="30" font-weight="700" fill="#ff2d3d">?</text>
+<text x="226" y="64" font-family="Oswald,Impact,sans-serif" font-size="22" font-weight="700" fill="#ffd60a">?</text>
+<text x="150" y="40" font-family="Oswald,Impact,sans-serif" font-size="16" font-weight="700" fill="#9aa4ff">?</text></g>
+<g fill="#ffd60a" opacity=".55"><ellipse cx="262" cy="176" rx="4" ry="2.4"/><ellipse cx="280" cy="170" rx="4" ry="2.4"/><ellipse cx="298" cy="177" rx="4" ry="2.4"/><ellipse cx="316" cy="171" rx="4" ry="2.4"/></g>
+<g transform="translate(150 66)">
+ <ellipse cx="30" cy="118" rx="34" ry="5" fill="#000" opacity=".5"/>
+ <rect x="16" y="88" width="9" height="30" rx="3" fill="#2a2a33"/><rect x="33" y="88" width="9" height="30" rx="3" fill="#2a2a33"/>
+ <path d="M14 116 h13 v4 h-15Z M31 116 h13 v4 h-13Z" fill="#111"/>
+ <path d="M14 34 Q29 26 44 34 L52 96 Q29 102 6 96Z" fill="#b5895a"/>
+ <path d="M29 34 L29 96" stroke="#8a6640" stroke-width="1.5"/><rect x="9" y="62" width="40" height="5" fill="#6d4f2e"/>
+ <path d="M18 34 L29 48 L40 34" fill="#e9e1d2"/><path d="M27 38 h4 v14 h-4Z" fill="#ff2d3d"/>
+ <path d="M44 38 Q60 44 66 34" stroke="#b5895a" stroke-width="9" stroke-linecap="round" fill="none"/>
+ <circle cx="68" cy="33" r="4.5" fill="#e8c39a"/>
+ <line x1="71" y1="30" x2="78" y2="22" stroke="#6d4f2e" stroke-width="4" stroke-linecap="round"/>
+ <circle class="hlens" cx="86" cy="13" r="12" fill="#bfe6ff" fill-opacity=".25" stroke="#ffd60a" stroke-width="4"/>
+ <path d="M80 8 q4 -4 9 -2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+ <path d="M14 40 Q4 64 10 80" stroke="#b5895a" stroke-width="9" stroke-linecap="round" fill="none"/>
+ <circle cx="29" cy="20" r="12" fill="#e8c39a"/><circle cx="33" cy="19" r="1.6" fill="#111"/><path d="M33 26 q3 1 5 -1" stroke="#7a4a2a" stroke-width="1.5" fill="none"/>
+ <ellipse cx="29" cy="10" rx="21" ry="4.5" fill="#22222b"/><path d="M17 10 Q18 -6 29 -6 Q40 -6 41 10Z" fill="#2e2e3a"/><rect x="17.5" y="4" width="23" height="4" fill="#ff2d3d"/>
+</g>
+<g transform="translate(212 92)" class="hbulb"><circle r="9" fill="#ffd60a"/><rect x="-4" y="8" width="8" height="5" rx="1" fill="#bbb"/><g stroke="#ffd60a" stroke-width="2" stroke-linecap="round"><line x1="0" y1="-14" x2="0" y2="-18"/><line x1="11" y1="-9" x2="14" y2="-12"/><line x1="-11" y1="-9" x2="-14" y2="-12"/></g></g>
+</svg>`;
+const ZART={
+1:`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="26" cy="26" r="16" fill="#1d2440" stroke="#ffd60a" stroke-width="5"/><path d="M20 20 q4 -5 10 -3" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><line x1="38" y1="38" x2="56" y2="56" stroke="#ffd60a" stroke-width="7" stroke-linecap="round"/><text x="26" y="33" text-anchor="middle" font-size="18" font-weight="800" fill="#ff2d3d" font-family="Oswald,Impact">?</text></svg>`,
+2:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 46 h32 l-6 10 h-20Z" fill="#c8961e"/><path d="M10 36 h26 l-4 10 h-18Z" fill="#ffd60a"/><circle cx="46" cy="22" r="13" fill="#ffd60a" stroke="#c8961e" stroke-width="3"/><text x="46" y="28" text-anchor="middle" font-size="16" font-weight="800" fill="#8a5a00" font-family="Oswald,Impact">$</text><circle cx="18" cy="18" r="8" fill="#ff2d3d"/><text x="18" y="22" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">%</text></svg>`,
+3:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="20" width="28" height="28" rx="6" fill="#f2f2f2" transform="rotate(-12 20 34)"/><g fill="#111" transform="rotate(-12 20 34)"><circle cx="13" cy="27" r="2.6"/><circle cx="20" cy="34" r="2.6"/><circle cx="27" cy="41" r="2.6"/></g><rect x="30" y="10" width="26" height="26" rx="6" fill="#ff2d3d" transform="rotate(14 43 23)"/><g fill="#fff" transform="rotate(14 43 23)"><circle cx="37" cy="17" r="2.4"/><circle cx="49" cy="29" r="2.4"/><circle cx="49" cy="17" r="2.4"/><circle cx="37" cy="29" r="2.4"/></g><path d="M24 56 q8 -8 16 0 q8 8 16 0" stroke="#9aa4ff" stroke-width="3" fill="none"/></svg>`};
+const IC={
+"1-01":`<path d="M4 38 Q24 18 44 38" stroke="#8a6640" stroke-width="4" fill="none"/><path d="M4 38 h40" stroke="#8a6640" stroke-width="3"/><rect x="14" y="12" width="16" height="8" rx="2" fill="#555"/><path d="M30 12 l8 -4 v20 l-8 -4Z" fill="#888"/><path d="M38 9 L48 2 V26 L38 26Z" fill="#ffd60a" opacity=".6"/>`,
+"1-02":`<circle cx="18" cy="18" r="10" fill="#ffd60a"/><rect x="13" y="27" width="10" height="7" rx="2" fill="#aaa"/><rect x="32" y="20" width="12" height="22" rx="3" fill="#333" stroke="#888"/><rect x="35" y="23" width="6" height="8" rx="1" fill="#3ddc84"/>`,
+"1-03":`<rect x="2" y="20" width="13" height="18" rx="2" fill="#c8961e"/><rect x="17" y="20" width="13" height="18" rx="2" fill="#c8961e"/><rect x="32" y="20" width="13" height="18" rx="2" fill="#c8961e"/><g font-size="11" font-weight="800" fill="#fff" text-anchor="middle"><text x="8.5" y="33">?</text><text x="23.5" y="33">?</text><text x="38.5" y="33">?</text></g><path d="M17 20 l6.5 -8 l6.5 8" fill="#e0b44a"/>`,
+"1-04":`<rect x="2" y="30" width="44" height="4" rx="2" fill="#8a6640"/><g fill="#ff2d3d"><circle cx="10" cy="26" r="3"/><circle cx="15" cy="26" r="2.4"/></g><g fill="#f2f2f2"><circle cx="30" cy="26" r="3"/><circle cx="35" cy="26" r="2.4"/></g><path d="M18 22 l4 -3 M38 22 l4 -3" stroke="#aaa" stroke-width="1.5"/>`,
+"1-05":`<rect x="16" y="22" width="14" height="20" fill="#ffd60a"/><rect x="2" y="30" width="14" height="12" fill="#bbb"/><rect x="30" y="34" width="14" height="8" fill="#c8761e"/><g font-size="10" font-weight="800" text-anchor="middle" fill="#111"><text x="23" y="34">1</text><text x="9" y="40">2</text><text x="37" y="42">3</text></g><path d="M18 18 q2 -12 10 -10 q4 2 0 6 l-2 4Z" fill="#8a6640"/>`,
+"1-06":`<circle cx="24" cy="24" r="16" fill="#e8c39a"/><rect x="6" y="18" width="36" height="9" rx="4" fill="#111"/><circle cx="17" cy="22" r="2.5" fill="#fff"/><circle cx="31" cy="22" r="2.5" fill="#fff"/><path d="M8 12 Q24 -2 40 12 Z" fill="#333"/><path d="M18 33 q6 3 12 0" stroke="#7a4a2a" stroke-width="2" fill="none"/>`,
+"1-07":`<circle cx="14" cy="22" r="10" fill="#e8c39a"/><circle cx="34" cy="22" r="10" fill="#e8c39a"/><path d="M8 37 h12 M28 37 h12" stroke="#888" stroke-width="5"/><circle cx="14" cy="8" r="5" fill="none" stroke="#ffd60a" stroke-width="2"/><path d="M28 10 l2 -6 l3 5 M40 10 l-2 -6 l-3 5" fill="#ff2d3d"/><path d="M10 25 q4 3 8 0" stroke="#111" stroke-width="1.5" fill="none"/><path d="M30 27 q4 -3 8 0" stroke="#111" stroke-width="1.5" fill="none"/>`,
+"1-08":`<path d="M10 22 Q10 6 24 6 Q38 6 38 22 v8 h-6 v6 h-16 v-6 h-6Z" fill="#f2f2f2"/><circle cx="18" cy="21" r="4.5" fill="#111"/><circle cx="30" cy="21" r="4.5" fill="#111"/><path d="M22 30 l2 -4 l2 4" fill="#111"/><g stroke="#111" stroke-width="1.5"><line x1="20" y1="32" x2="20" y2="36"/><line x1="24" y1="32" x2="24" y2="36"/><line x1="28" y1="32" x2="28" y2="36"/></g>`,
+"1-09":`<rect x="4" y="6" width="40" height="36" rx="4" fill="#555" stroke="#999" stroke-width="2"/><circle cx="22" cy="24" r="10" fill="#222" stroke="#ffd60a" stroke-width="2.5"/><path d="M22 16 v4 M22 28 v4 M14 24 h4 M26 24 h4" stroke="#ffd60a" stroke-width="2"/><rect x="36" y="18" width="4" height="12" rx="2" fill="#bbb"/>`,
+"2-01":`<path d="M4 34 L10 20 h30 l6 14Z" fill="#ffd60a" stroke="#c8961e" stroke-width="2"/><g stroke="#ff2d3d" stroke-width="2.5" stroke-dasharray="3 2"><line x1="15" y1="14" x2="13" y2="40"/><line x1="25" y1="14" x2="24" y2="40"/></g><path d="M14 23 h22" stroke="#fff3a8" stroke-width="2"/>`,
+"2-02":`<rect x="6" y="10" width="22" height="30" rx="3" fill="#ff2d3d" transform="rotate(-10 17 25)"/><rect x="20" y="10" width="22" height="30" rx="3" fill="#e0001b" stroke="#ffd60a" stroke-width="1.5"/><circle cx="31" cy="22" r="5" fill="#ffd60a"/><text x="31" y="25" text-anchor="middle" font-size="7" font-weight="800" fill="#e0001b">福</text>`,
+"2-03":`<rect x="6" y="22" width="36" height="20" rx="3" fill="#3ddc84" opacity=".9"/><circle cx="24" cy="32" r="6" fill="#2a9d5a"/><text x="24" y="35" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">$</text><rect x="16" y="6" width="16" height="10" rx="2" fill="#f2f2f2"/><path d="M24 16 v6" stroke="#f2f2f2" stroke-width="2"/><path d="M19 11 l3 3 l6 -6" stroke="#3ddc84" stroke-width="2" fill="none"/>`,
+"2-04":`<path d="M6 22 Q24 4 42 22Z" fill="#222"/><path d="M4 22 h40" stroke="#222" stroke-width="4"/><circle cx="24" cy="15" r="4" fill="#f2f2f2"/><circle cx="24" cy="32" r="10" fill="#e8c39a"/><rect x="16" y="28" width="16" height="3" fill="#111"/><circle cx="28" cy="30" r="3.5" fill="#111"/><circle cx="20" cy="34" r="1.5" fill="#111"/>`,
+"2-05":`<circle cx="24" cy="24" r="16" fill="none" stroke="#ff2d3d" stroke-width="3"/><circle cx="24" cy="24" r="7" fill="none" stroke="#ff2d3d" stroke-width="2"/><path d="M24 2 v10 M24 36 v10 M2 24 h10 M36 24 h10" stroke="#f2f2f2" stroke-width="2.5"/><circle cx="24" cy="24" r="2.5" fill="#ffd60a"/>`,
+"2-06":`<path d="M2 34 q6 -4 11 0 t11 0 t11 0 t11 0" stroke="#4aa3ff" stroke-width="3" fill="none"/><path d="M10 26 h28 l-5 7 h-18Z" fill="#8a6640"/><circle cx="19" cy="20" r="4" fill="#e8c39a"/><circle cx="29" cy="20" r="4" fill="#e8c39a"/><rect x="25" y="15" width="8" height="3" fill="#111"/>`,
+"2-07":`<circle cx="22" cy="24" r="15" fill="#ffd60a" stroke="#c8961e" stroke-width="3"/><text x="22" y="29" text-anchor="middle" font-size="13" font-weight="800" fill="#8a5a00">%</text><path d="M38 10 l6 -6 M38 4 h6 v6" stroke="#3ddc84" stroke-width="2.5" fill="none"/><path d="M38 38 l6 6 M38 44 h6 v-6" stroke="#ff2d3d" stroke-width="2.5" fill="none"/>`,
+"2-08":`<g stroke="#fff" stroke-width="1.5"><ellipse cx="18" cy="38" rx="12" ry="4" fill="#ff2d3d"/><ellipse cx="18" cy="32" rx="12" ry="4" fill="#222"/><ellipse cx="18" cy="26" rx="12" ry="4" fill="#ff2d3d"/><ellipse cx="18" cy="20" rx="12" ry="4" fill="#222"/></g><text x="38" y="22" text-anchor="middle" font-size="12" font-weight="800" fill="#ffd60a" font-family="Oswald,Impact">×2</text>`,
+"2-09":`<path d="M4 30 L8 10 L16 20 L24 20 L32 10 L36 30 L20 42Z" fill="#888"/><circle cx="14" cy="26" r="2" fill="#ffd60a"/><circle cx="26" cy="26" r="2" fill="#ffd60a"/><g fill="#f2f2f2"><circle cx="36" cy="34" r="5"/><circle cx="42" cy="32" r="5"/><circle cx="40" cy="38" r="5"/></g><circle cx="44" cy="36" r="3" fill="#333"/>`,
+"3-01":`<rect x="2" y="10" width="13" height="30" rx="1" fill="#8a6640"/><rect x="17.5" y="10" width="13" height="30" rx="1" fill="#ff2d3d"/><rect x="33" y="10" width="13" height="30" rx="1" fill="#8a6640"/><g fill="#ffd60a"><circle cx="12" cy="26" r="1.5"/><circle cx="27.5" cy="26" r="1.5"/><circle cx="43" cy="26" r="1.5"/></g><text x="24" y="22" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">?</text>`,
+"3-02":`<rect x="16" y="4" width="14" height="36" rx="7" fill="#bfe6ff" fill-opacity=".25" stroke="#bfe6ff" stroke-width="2"/><rect x="18" y="22" width="10" height="16" rx="5" fill="#ff2d3d"/><text x="38" y="18" font-size="10" font-weight="800" fill="#ffd60a">%</text><path d="M14 4 h18" stroke="#bfe6ff" stroke-width="3"/>`,
+"3-03":`<rect x="8" y="24" width="32" height="18" rx="3" fill="#ff8fb1"/><path d="M8 30 q4 4 8 0 t8 0 t8 0 t8 0" fill="#fff" /><g fill="#ffd60a"><rect x="15" y="14" width="3" height="10"/><rect x="23" y="14" width="3" height="10"/><rect x="31" y="14" width="3" height="10"/></g><g fill="#ff7a1a"><ellipse cx="16.5" cy="11" rx="2" ry="3"/><ellipse cx="24.5" cy="11" rx="2" ry="3"/><ellipse cx="32.5" cy="11" rx="2" ry="3"/></g>`,
+"3-04":`<rect x="6" y="10" width="24" height="24" rx="5" fill="#f2f2f2"/><g fill="#111"><circle cx="12" cy="16" r="2.3"/><circle cx="24" cy="28" r="2.3"/><circle cx="18" cy="22" r="2.3"/><circle cx="24" cy="16" r="2.3"/><circle cx="12" cy="28" r="2.3"/></g><circle cx="38" cy="34" r="8" fill="#ffd60a" stroke="#c8961e" stroke-width="2"/><text x="38" y="37" text-anchor="middle" font-size="8" font-weight="800" fill="#8a5a00">50</text>`,
+"3-05":`<g fill="#e8c39a"><circle cx="8" cy="30" r="5"/><circle cx="20" cy="30" r="5"/><circle cx="32" cy="30" r="5"/><circle cx="44" cy="30" r="4"/></g><path d="M2 24 h12 l-3 -8 h-6Z M14 24 h12 l-3 -8 h-6Z" fill="#111"/><path d="M26 24 h12 l-3 -8 h-6Z" fill="#f2f2f2"/><path d="M39 25 h10 l-2 -7 h-6Z" fill="#111"/><rect x="2" y="38" width="46" height="3" fill="#444"/>`,
+"3-06":`<rect x="6" y="6" width="36" height="36" rx="4" fill="#1d4ed8"/><text x="24" y="31" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="Oswald,Impact">P</text><rect x="26" y="32" width="20" height="10" rx="3" fill="#ff2d3d"/><circle cx="31" cy="42" r="2.5" fill="#111"/><circle cx="41" cy="42" r="2.5" fill="#111"/>`,
+"3-07":`<g><path d="M2 22 h10 l-2 -8 h-6Z" fill="#ff2d3d"/><path d="M13 22 h10 l-2 -8 h-6Z" fill="#ff2d3d"/><path d="M24 22 h10 l-2 -8 h-6Z" fill="#4aa3ff"/><path d="M35 22 h10 l-2 -8 h-6Z" fill="#4aa3ff"/></g><g fill="#e8c39a"><circle cx="7" cy="27" r="4.5"/><circle cx="18" cy="27" r="4.5"/><circle cx="29" cy="27" r="4.5"/><circle cx="40" cy="27" r="4.5"/></g><path d="M24 34 v10" stroke="#ffd60a" stroke-width="2" stroke-dasharray="2 2"/>`,
+"3-08":`<rect x="6" y="4" width="20" height="42" fill="#444"/><g fill="#ffd60a"><rect x="9" y="8" width="5" height="4"/><rect x="18" y="8" width="5" height="4"/><rect x="9" y="16" width="5" height="4"/><rect x="18" y="24" width="5" height="4"/><rect x="9" y="32" width="5" height="4"/></g><rect x="32" y="18" width="10" height="17" rx="2" fill="#111" stroke="#bbb" stroke-width="1.5" transform="rotate(20 37 26)"/><path d="M34 40 l3 4 l3 -4" stroke="#ff2d3d" stroke-width="2" fill="none"/>`,
+"3-09":`<g fill="#8a6640" stroke="#c8961e"><rect x="4" y="4" width="11" height="11" rx="1"/><rect x="18" y="4" width="11" height="11" rx="1"/><rect x="32" y="4" width="11" height="11" rx="1"/><rect x="4" y="18" width="11" height="11" rx="1"/><rect x="32" y="18" width="11" height="11" rx="1"/><rect x="4" y="32" width="11" height="11" rx="1"/><rect x="18" y="32" width="11" height="11" rx="1"/><rect x="32" y="32" width="11" height="11" rx="1"/></g><circle cx="23.5" cy="23.5" r="6" fill="none" stroke="#ffd60a" stroke-width="2.5"/><path d="M27 18 l3 1 l-1 3" stroke="#ffd60a" stroke-width="2" fill="none"/>`};
+const lvIcon=id=>`<svg class="ic" viewBox="0 0 48 48" aria-hidden="true">${IC[id]||""}</svg>`;
+
 /* ====== BẢN ĐỒ ====== */
 function showMap(){
   cur=null;
   const k1=zoneLv(1);
   const solved=Object.keys(P.stars).length, tot=Object.values(P.stars).reduce((a,b)=>a+b,0);
-  let h=`<div class="hero"><span class="muted">DỰ ÁN A4 · @nangcaptuduy_</span>
+  let h=`<div class="hero">${HERO_SVG}<span class="muted">DỰ ÁN A4 · @nangcaptuduy_</span>
   <h1>Nâng cấp <span class="r">tư duy</span></h1>
   <div class="sub">99.9% lầm tưởng, 0.1% thấu hiểu. Bạn thuộc nhóm nào?</div>
   <div class="stats"><span><b>${solved}</b> màn đã giải</span><span><b>${GIVEN.size}</b> chịu thua</span><span class="stars"><b>${tot}</b> ★</span></div></div>`;
   for(const z of KHU){
     const lv=zoneLv(z.so); const soon=lv[0].loai==="soon";
-    h+=`<section class="zone"><div class="zone-h"><h2>Khu ${z.so} · <span class="${z.so===3?"r":""}">${z.ten}</span></h2>${soon?'<span class="muted">Sắp mở</span>':""}</div>`;
+    h+=`<section class="zone z${z.so}"><div class="zbanner">${ZART[z.so]}<div><span class="muted">KHU ${z.so} · ${lv.length} MÀN</span><h2><span class="${z.so===3?"r":""}">${z.ten}</span></h2></div>${soon?'<span class="muted">Sắp mở</span>':""}</div>`;
     for(const l of lv){
       const open=isOpen(l), g=GIVEN.has(l.id), s=P.stars[l.id];
       const st=g?"🔒 ☆☆☆":`<span class="stars">${starStr(s||0)}</span>`;
       h+=`<button class="lv ${!open&&!g?"locked":""} ${g?"given":""} ${s?"done":""}" ${open||g?`data-go="${l.id}"`:"disabled"}>
-        <span class="code">${l.id}</span><span class="t">${esc(l.ten)}<br><span class="v">${g?"Đã chịu thua":s?"Đã giải":"Chưa giải"}</span></span><span class="st">${st}</span></button>`;
+        <span class="code">${lvIcon(l.id)}<small>${l.id}</small></span><span class="t">${esc(l.ten)}<br><span class="v">${g?"Đã chịu thua":s?"Đã giải":"Chưa giải"}</span></span><span class="st">${st}</span></button>`;
     }
     if(!soon)h+=`<button class="ghost" data-sum="${z.so}">📊 Tổng kết Khu ${z.so}</button>`;
     h+=`</section>`;
