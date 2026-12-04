@@ -77,6 +77,8 @@ input[type=number]{width:90px;height:44px;box-sizing:border-box}
 .rank{display:flex;flex-direction:column;gap:6px}
 .rank .r1{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel)}
 .dq{display:flex;flex-direction:column;gap:4px;margin-top:6px}.dq>div{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.9rem}.dq .on{border-color:var(--yellow)}.dq .off{opacity:.7}
+.chat{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow-y:auto;border:1px solid var(--line);border-radius:12px;padding:8px;background:#0b0b0b}
+.chat .cm{background:var(--panel);border-radius:10px;padding:6px 10px;max-width:85%;overflow-wrap:anywhere}.chat .cm.me{align-self:flex-end;border:1px solid var(--yellow)}
 .rank .r1.me{border-color:var(--yellow)}
 .rank .no{font-family:var(--f-display);font-size:1.3rem;width:2ch;text-align:center}
 .rank .nm{flex:1;min-width:0}
@@ -438,7 +440,7 @@ function showMap(){
   const k1=zoneLv(1);
   const solved=Object.keys(P.stars).length, tot=Object.values(P.stars).reduce((a,b)=>a+b,0);
   const u=curUser();
-  let h=`${FULL_MSG?`<div class="msg info">${esc(FULL_MSG)}</div>`:""}<div class="who"><span class="nm">👤 ${u?`<b>${crown(P.stars)}${esc(u.ten)}</b>`:'Khách <span class="muted">(chưa lưu tên)</span>'}</span><button class="ghost" id="rankBtn">🏆 Xếp hạng</button><button class="ghost" id="acctBtn">${u?"Đổi người chơi":"Đăng nhập"}</button></div>
+  let h=`${FULL_MSG?`<div class="msg info">${esc(FULL_MSG)}</div>`:""}<div class="who"><span class="nm">👤 ${u?`<b>${crown(P.stars)}${esc(u.ten)}</b>`:'Khách <span class="muted">(chưa lưu tên)</span>'}</span><button class="ghost" id="rankBtn">🏆 Xếp hạng</button>${RANK_URL?'<button class="ghost" id="chatBtn">💬 Chat</button>':""}<button class="ghost" id="acctBtn">${u?"Đổi người chơi":"Đăng nhập"}</button></div>
   <div class="hero">${HERO_SVG}<span class="muted">DỰ ÁN A4 · @nangcaptuduy_</span>
   <h1>Nâng cấp <span class="r">tư duy</span></h1>
   <div class="sub">99.9% lầm tưởng, 0.1% thấu hiểu. Bạn thuộc nhóm nào?</div>
@@ -465,7 +467,7 @@ function showMap(){
   app.querySelectorAll("[data-sum]").forEach(b=>b.onclick=()=>showSummary(+b.dataset.sum));
   $("#newRun").onclick=()=>{GIVEN=new Set();showMap();};
   $("#acctBtn").onclick=()=>{ACC.cur=null;accSave();P=load();GIVEN=new Set();showLogin();};
-  $("#rankBtn").onclick=showRank;
+  $("#rankBtn").onclick=showRank;const cb=$("#chatBtn");if(cb)cb.onclick=showChat;
   window.scrollTo(0,0);
 }
 
@@ -539,6 +541,32 @@ function syncNow(){const u=curUser();if(!u||!RANK_URL)return;pullSync(u.ten,u.pi
   pushRank()})}
 function rankRows(list,meName){list=list.filter(x=>!tenCam(x.ten));const tot=LEVELS.filter(l=>l.loai!=="soon").length;
   return list.length?list.map((x,i)=>`<div class="r1 ${nameKey(x.ten)===meName?"me":""}"><span class="no">${["🥇","🥈","🥉"][i]||i+1}</span><span class="nm"><b>${x.hh?esc(x.hh)+" ":""}${esc(x.ten)}</b><br><span class="muted">${x.n}/${tot} màn đã giải</span></span><span class="stars"><b>${x.s}</b> ★</span></div>`).join(""):'<div class="muted">Chưa có ai. Đăng nhập rồi giải màn để vào bảng xếp hạng.</div>'}
+/* PHÒNG CHAT CHUNG (lưu trên Google Sheet, tab "Chat"). Chỉ tài khoản đã có trên bảng xếp hạng + đúng PIN mới gửi được. */
+let chatT=null;
+function showChat(){
+  cur=null;clearInterval(chatT);const u=curUser();
+  parkMusic();app.innerHTML=`<div class="topbar"><button class="ghost" id="back">← Bản đồ</button></div>
+  <h1>Phòng <span class="r">chat</span></h1><div class="sub" id="chSub">⏳ Đang tải tin nhắn…</div>
+  <div class="chat" id="chList"></div>
+  ${u?`<form class="row" id="chF"><input id="chIn" maxlength="200" placeholder="Nhắn với mọi người…" autocomplete="off" style="flex:1;min-width:0;min-height:46px;box-sizing:border-box"><button class="pri" type="submit">Gửi</button></form><div class="msg info" id="chMsg">Bạn đang chat với tên <b>${esc(u.ten)}</b>. Tin nhắn ai cũng thấy, lịch sự nhé.</div>`
+     :`<div class="msg info">Đăng nhập tài khoản để gửi tin nhắn.</div>`}`;
+  $("#back").onclick=()=>{clearInterval(chatT);showMap()};placeMusic();window.scrollTo(0,0);
+  let last="";
+  const show=r=>{const L=$("#chList");if(!L)return clearInterval(chatT);
+    if(!r||!r.ok||!Array.isArray(r.msgs)){$("#chSub").textContent="⚠️ Chưa tải được phòng chat (mất mạng, hoặc Sheet chưa cập nhật mã chat).";return}
+    const ms=r.msgs.filter(x=>!tenCam(x.ten)),sig=JSON.stringify(ms);$("#chSub").textContent=`🌏 Phòng chat chung · ${ms.length} tin gần nhất`;
+    if(sig===last)return;last=sig;const me=u?nameKey(u.ten):"";const atEnd=L.scrollTop+L.clientHeight>=L.scrollHeight-30;
+    L.innerHTML=ms.length?ms.map(x=>{const d=new Date(x.t);return`<div class="cm ${nameKey(x.ten)===me?"me":""}"><b>${esc(x.ten)}</b> <span class="muted">${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")} ${d.getDate()}/${d.getMonth()+1}</span><div>${esc(x.m)}</div></div>`}).join(""):'<div class="muted">Chưa có tin nào. Hãy là người mở lời!</div>';
+    if(atEnd||!L.dataset.d){L.scrollTop=L.scrollHeight;L.dataset.d=1}};
+  const load=()=>fetch(RANK_URL+"?chat=1").then(r=>r.json()).then(show).catch(()=>show(null));
+  load();chatT=setInterval(()=>{if(!$("#chList"))return clearInterval(chatT);if(!document.hidden)load()},8000);
+  if(u)$("#chF").onsubmit=e=>{e.preventDefault();const i=$("#chIn"),m=i.value.trim();if(!m)return;
+    const cm=$("#chMsg");cm.className="msg info";cm.textContent="⏳ Đang gửi…";i.disabled=true;
+    fetch(RANK_URL+"?"+new URLSearchParams({chat:1,gui:m,ten:u.ten,pin:u.pin})).then(r=>r.json()).then(r=>{i.disabled=false;
+      if(r&&r.ok){i.value="";cm.textContent="✅ Đã gửi.";show(r);const L=$("#chList");L.scrollTop=L.scrollHeight}
+      else{cm.className="msg bad";cm.textContent="❌ "+((r&&r.err)||"Chưa gửi được.")}i.focus()})
+    .catch(()=>{i.disabled=false;cm.className="msg bad";cm.textContent="❌ Mất mạng, chưa gửi được."})};
+}
 function showRank(){
   const u=curUser(), me=u?nameKey(u.ten):"";
   const local=Object.values(ACC.users).map(u=>({ten:u.ten,hh:crown(u.stars).trim(),s:sumStars(u.stars),n:Object.keys(u.stars||{}).length}))
