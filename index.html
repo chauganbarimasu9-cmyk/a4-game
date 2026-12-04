@@ -448,7 +448,7 @@ const lvIcon=id=>`<svg class="ic" viewBox="0 0 48 48" aria-hidden="true">${IC[id
 
 /* ====== BẢN ĐỒ ====== */
 function showMap(){
-  cur=null;PROMO=null;setTimeout(()=>{FULL_MSG=""},0);
+  cur=null;PROMO=null;HSNV=null;setTimeout(()=>{FULL_MSG=""},0);
   const k1=zoneLv(1);
   const solved=Object.keys(P.stars).length, tot=allStars(P), lk=luckyId(), lkL=lvOf(lk);
   const u=curUser();
@@ -671,6 +671,15 @@ function hsQT(v,i){const hung=v.ng.indexOf(v.dap[0]),con=[0,1,2,3].filter(x=>x!=
 const HS_QUY=15;
 function hsLon(v){const hung=v.ng.indexOf(v.dap[0]),con=[0,1,2,3].filter(x=>x!==hung),k=con[hung%3],ab=[hung,k].sort((a,b)=>a-b);
   return`Hung thủ là MỘT TRONG HAI người: ${v.ng[ab[0]]} hoặc ${v.ng[ab[1]]}.`}
+/* NHIỆM VỤ VAI = 1 màn đố cỡ vừa (giải bao nhiêu lần cũng được, không chịu thua). Mỗi vụ xoay vòng màn khác nhau theo vai. */
+const HS_NV=["1-01","1-02","1-03","1-06","1-09","2-01","2-06"];
+let HSNV=null;
+function hsNvLv(v,i){return lvOf(HS_NV[(i+HS.indexOf(v))%HS_NV.length])}
+function hsNvWin(){const h=HSNV,v=HS.find(x=>x.id===h.pz),moi=!(P.bonus[h.nk]>0);if(moi){P.bonus[h.nk]=2;save();phaoBong(1800)}
+  $("#body").innerHTML=`<div class="res"><h2>🎭 Hoàn thành nhiệm vụ!</h2><div class="muted">${esc(h.vai)} · ${moi?"+2 ★":"đã nhận thưởng trước đó"}</div>
+  <div class="hint">🔓 Gợi ý quan trọng: <b>${esc(hsQT(v,h.vi))}</b></div><div><b>Cách giải màn:</b> ${esc(cur.lv.loiGiai)}</div>
+  <div class="foot"><button class="pri" id="nvBack">← Về hồ sơ vụ ${esc(h.pz)}</button></div></div>`;
+  $("#nvBack").onclick=()=>{HSNV=null;showCoop(h.g,h.pz)}}
 function isAdmin(){const u=curUser();return!!u&&ADMIN.includes(nameKey(u.ten))}
 /* thứ tự vụ án riêng của từng nhóm (mọi thành viên thấy giống nhau) */
 function hsThuTu(gid){let h=0;for(const c of String(gid))h=(h*31+c.charCodeAt(0))>>>0;const a=HS.slice();for(let i=a.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -717,13 +726,13 @@ function showCoop(g,pz){
       B.querySelectorAll("[data-vai]").forEach(b=>b.onclick=()=>{const i=+b.dataset.vai,m=$("#hsVMsg");m.className="msg info";m.textContent="⏳ Đang nhận vai…";
         api({chat:1,phong:g.phong,gui:`🎭 nhận vai ${ten(i)} – vụ ${pz}`}).then(x=>{if(x&&x.ok){localStorage.setItem(lk,i);draw(r)}else{m.className="msg bad";m.textContent="❌ "+((x&&x.err)||"Chưa nhận được vai.")}}).catch(()=>{m.className="msg bad";m.textContent="❌ Mất mạng."})});
       return}
-    const nv=hsNv(v,vi),nk="nv|"+g.id+"|"+pz,daLam=(P.thuong||{})[nk],dung=P.bonus[nk]>0;
+    const nv=hsNv(v,vi),nk="nv|"+g.id+"|"+pz,dung=P.bonus[nk]>0,nvl=hsNvLv(v,vi);
     const doi=r.tv.map(t=>{const k=nameKey(t);return`<b>${esc(t)}</b> (${k in cua?esc(ten(cua[k])):k===me?esc(ten(vi)):"chưa chọn vai"})`}).join(", ");
     B.innerHTML=head+`<div class="de"><div class="sub">🎭 Vai của bạn: ${esc(nv.ten)}</div><div class="muted">Đội phá án: ${doi}.</div>
-      <div class="hint">📝 Nhiệm vụ riêng: ${esc(nv.hoi)}</div>
-      ${dung?`<div class="msg ok">✅ Hoàn thành nhiệm vụ riêng! +2 ★</div><div class="hint">🔓 Gợi ý quan trọng: <b>${esc(hsQT(v,vi))}</b></div><button class="ghost" id="qtShare">📤 Gửi gợi ý quan trọng vào chat nhóm</button><div class="msg" id="qtMsg"></div>`:daLam?'<div class="msg bad">❌ Nhiệm vụ riêng chưa đúng (chỉ được trả lời 1 lần).</div>':
-      `<div class="row"><select id="nvA"><option value="">chọn</option>${nv.ds.map(x=>`<option>${esc(x)}</option>`).join("")}</select><button id="nvOk">Nộp nhiệm vụ</button></div>`}
-      <div class="muted">🔒 Làm đúng nhiệm vụ để mở khóa 1 gợi ý quan trọng về hung thủ.</div>${adm?`<div class="muted">👑 Đáp án nhiệm vụ: <b>${esc(nv.dap)}</b> · Gợi ý mở khóa: ${esc(hsQT(v,vi))}</div>`:""}</div>
+      <div class="hint">📝 Nhiệm vụ riêng: giải màn đố <b>«${esc(nvl.ten)}»</b> (${esc(nvl.phu)}).</div>
+      ${dung?`<div class="msg ok">✅ Hoàn thành nhiệm vụ riêng! +2 ★</div><div class="hint">🔓 Gợi ý quan trọng: <b>${esc(hsQT(v,vi))}</b></div><button class="ghost" id="qtShare">📤 Gửi gợi ý quan trọng vào chat nhóm</button><div class="msg" id="qtMsg"></div>`:
+      `<button class="pri" id="nvGo">▶️ Làm nhiệm vụ</button><div class="muted">🔒 Giải xong màn này để nhận +2 ★ và mở khóa 1 gợi ý quan trọng về hung thủ. Sai bao nhiêu lần cũng được.</div>`}
+      ${adm?`<div class="muted">👑 Gợi ý mở khóa: ${esc(hsQT(v,vi))}</div>`:""}</div>
       <div class="de"><div class="sub">🔑 Manh mối CỦA BẠN (${mine.length}/${v.mm.length})</div>${mine.map(m=>`<div class="hint">${esc(m)}</div>`).join("")}
       <div class="muted">${v.mm.length-mine.length} manh mối còn lại nằm ở ${n-1} bạn khác trong nhóm. Gửi manh mối của bạn vào chat nhóm nhé!</div>
       <button class="ghost" id="hsShare">📤 Gửi manh mối của tôi vào chat nhóm</button><div class="msg" id="hsMsg"></div></div>
@@ -756,8 +765,7 @@ function showCoop(g,pz){
       .catch(()=>{m.className="msg bad";m.textContent="❌ Mất mạng, không bị trừ sao.";B.querySelectorAll("[data-gop]").forEach(y=>y.disabled=allStars(P)<+y.dataset.gop)})});
     const qs=$("#qtShare");if(qs)qs.onclick=()=>{const m=$("#qtMsg");m.className="msg info";m.textContent="⏳ Đang gửi…";
       api({chat:1,phong:g.phong,gui:`🔓 [${nv.ten} – vụ ${pz}] Gợi ý quan trọng: ${hsQT(v,vi)}`}).then(x=>{m.className="msg "+(x&&x.ok?"ok":"bad");m.textContent=x&&x.ok?"✅ Đã gửi vào chat nhóm.":"❌ "+((x&&x.err)||"Chưa gửi được.")}).catch(()=>{m.className="msg bad";m.textContent="❌ Mất mạng."})};
-    const vo=$("#nvOk");if(vo)vo.onclick=()=>{const a=$("#nvA").value;if(!a)return;P.thuong=P.thuong||{};P.thuong[nk]=1;
-      if(a===nv.dap){P.bonus[nk]=2;phaoBong(1500);toast("🎭 Hoàn thành nhiệm vụ! +2 ★ và mở khóa gợi ý quan trọng")}else toast("❌ Chưa đúng, nhiệm vụ riêng đã khóa.");save();draw(r)};
+    const ng=$("#nvGo");if(ng)ng.onclick=()=>{HSNV={g,pz,vi,nk,vai:nv.ten};openLevel(nvl.id)};
     const vai=nv.ten;
     $("#hsList").onclick=()=>showCoop(g);
     $("#hsShare").onclick=()=>{const m=$("#hsMsg");m.className="msg info";m.textContent="⏳ Đang gửi…";
@@ -815,8 +823,9 @@ function openLevel(id){
   <div class="de"><div>${esc(lv.de)}</div></div>
   <div id="body"></div>${isAdmin()?`<details class="de"><summary>👑 Admin: xem đáp án</summary><div>${esc(lv.loiGiai)}</div></details>`:""}`;
   $("#back").onclick=showMap;placeMusic();
-  if(GIVEN.has(id)) renderGiven(); else renderPlay();
+  if(GIVEN.has(id)&&!HSNV) renderGiven(); else renderPlay();
   promoTop();
+  if(HSNV){const h=HSNV,t=$(".topbar .muted");if(t)t.innerHTML=`🎭 Nhiệm vụ của ${esc(h.vai)}`;$("#back").textContent="← Hồ sơ vụ "+h.pz;$("#back").onclick=()=>{HSNV=null;showCoop(h.g,h.pz)};window.scrollTo(0,0);return}
   // Quà tân binh: lần đầu mở một màn bất kỳ được tặng 1 vé gợi ý (một lần cho mỗi tài khoản/khách)
   if(!PROMO&&!GIVEN.has(id)&&!(P.thuong||{}).tanbinh){P.thuong=P.thuong||{};P.thuong.tanbinh=1;P.ve=(P.ve||0)+1;save();
     const hb=$("#hintBtn");if(hb)hb.textContent=hintLabel();
@@ -831,7 +840,7 @@ function renderPlay(){
     GAMES[lv.loai]($("#area"));promoHints();return}
   $("#body").innerHTML=`<div class="play" id="area"></div><div class="msg" id="msg"></div><div id="hints"></div>
   <div class="foot"><button id="hintBtn">${hintLabel()}</button><button id="giveBtn">🏳 Chịu thua</button></div>`;
-  $("#hintBtn").onclick=useHint; $("#giveBtn").onclick=askGiveUp;
+  $("#hintBtn").onclick=useHint; $("#giveBtn").onclick=askGiveUp;if(HSNV)$("#giveBtn").remove();
   GAMES[lv.loai]($("#area"));
 }
 function say(t,c="info"){const m=$("#msg");if(m){m.className="msg "+c;m.textContent=t}}
@@ -850,6 +859,7 @@ function calcStars(){let s=3-(cur.hints-cur.free);if(cur.wrong>=2)s--;if(cur.wro
 function win(extra){
   if(cur.won)return; cur.won=true;
   if(PROMO)return promoWin();
+  if(HSNV)return hsNvWin();
   const lv=cur.lv, s=calcStars();
   const g0=golds(), d0=diamond(), had=P.thuong[lv.id]||0, rw=[];
   {const bk=ngayVN()+"|"+lv.id;if(lv.id===luckyId()&&!P.bonus[bk]){P.bonus[bk]=s;rw.push(`🍀 MÀN MAY MẮN! Sao được nhân đôi: +${s} ★ thưởng.`);setTimeout(()=>phaoBong(1800),300)}}
