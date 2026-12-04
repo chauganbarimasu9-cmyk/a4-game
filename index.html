@@ -170,6 +170,15 @@ label.row{flex-wrap:nowrap;align-items:flex-start}label.row>span{min-width:0;fle
 .battery{height:12px;border-radius:6px;background:#222;overflow:hidden}
 .battery i{display:block;height:100%;background:var(--yellow);transition:width .3s}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.jwrap{display:flex;justify-content:center}.jring{width:100%;max-width:340px;height:auto}
+.sailrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.sailrow>div{display:flex;flex-direction:column;align-items:center;gap:2px;width:56px;font-size:.72rem;text-align:center}
+.camelsvg{width:100%;height:auto;border-radius:10px}
+.bulbroom{background:#0b0b0b;border:1px solid var(--line);border-radius:12px;padding:4px}
+.jugs{display:flex;gap:8px;justify-content:center;align-items:flex-end}
+.jug{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;min-width:0;background:#0b0b0b;padding:8px 4px}.jug.on{border-color:var(--yellow);box-shadow:0 0 0 2px var(--yellow) inset}.jug svg{width:auto}
+.tbox{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel);font-size:1.8rem}.tbox b{font-size:.85rem}.tbox .sub{font-size:.85rem}
+.coinbig{display:flex;flex-direction:column;align-items:center;font-size:2.6rem}
+.z4 .zbanner{background:linear-gradient(120deg,#08324a,#0c0c12 70%)}
 </style>
 
 <div class="wrap" id="app"></div>
@@ -293,7 +302,43 @@ const LEVELS = [
  {id:"3-09",khu:3,ten:"100 tù nhân, 100 hộp",phu:"Chiến thuật theo vòng",view:"34,2K",loai:"boxes100",
   de:"100 tù nhân đánh số 1–100. Trong phòng có 100 hộp, mỗi hộp chứa ngẫu nhiên một số tên tù nhân. Từng người vào phòng, mở tối đa 50 hộp để tìm số của mình, rồi đóng lại như cũ. Nếu TẤT CẢ đều tìm thấy thì cả nhóm được thả, chỉ một người thất bại là cả nhóm chết. Không được trao đổi sau khi bắt đầu. Hãy chọn chiến thuật.",
   goiY:["Mở ngẫu nhiên thì mỗi người chỉ có 1/2 cơ hội, 100 người thì gần như chắc chết.","Mở hộp mang số của mình, thấy số nào thì mở tiếp hộp mang số đó. Bạn sẽ đi vòng quanh và quay về đúng số mình."],
-  loiGiai:"Đi theo vòng: mỗi người mở hộp mang số của mình, rồi mở hộp mang số vừa thấy, cứ thế. Cả nhóm sống khi không có vòng nào dài hơn 50, khả năng khoảng 31%, trong khi mở ngẫu nhiên gần như 0%.",link:TT_KENH}
+  loiGiai:"Đi theo vòng: mỗi người mở hộp mang số của mình, rồi mở hộp mang số vừa thấy, cứ thế. Cả nhóm sống khi không có vòng nào dài hơn 50, khả năng khoảng 31%, trong khi mở ngẫu nhiên gần như 0%.",link:TT_KENH},
+ {id:"4-01",khu:4,ten:"41 người – vòng tròn sinh tử",phu:"Chọn 2 chỗ đứng để là 2 người sống sót cuối cùng",view:"37,2K",loai:"josephus",
+  de:"41 người bị vây, đứng thành vòng tròn đánh số 1 đến 41. Bắt đầu từ người số 1 đếm 1, 2, 3; ai đếm tới 3 bị loại khỏi vòng, người kế tiếp lại đếm từ 1. Cứ vòng quanh như thế cho tới khi chỉ còn 2 người. Bạn và người bạn thân được chọn chỗ đứng trước. Hãy chọn 2 chỗ để cả hai là 2 người cuối cùng còn lại.",
+  goiY:["Thử với vòng nhỏ trước: 5 người, 6 người… rồi tìm quy luật. Hoặc tự đếm trên vòng tròn: lượt 1 loại 3, 6, 9, …, 39.","Sau vòng đầu, người số 41 và số 1 đếm tiếp. Đáp án là hai số cùng nằm ở nửa sau của vòng: một số giữa 10 và 20, một số giữa 30 và 40."],
+  loiGiai:"Đứng ở vị trí 16 và 31. Khi loại theo kiểu đếm 3, hai người này là hai người cuối cùng còn lại (đây là bài toán Josephus nổi tiếng).",link:TT_KENH},
+ {id:"4-02",khu:4,ten:"5 thủy thủ, con khỉ và đống dừa",phu:"Mỗi người lén chia, lần nào cũng dư 1 quả cho khỉ",view:"32,4K",loai:"sailors",
+  de:"5 thủy thủ và 1 con khỉ dạt vào đảo, gom được một đống dừa rồi đi ngủ. Đêm đó lần lượt từng người thức dậy, chia đống dừa thành 5 phần bằng nhau, thấy dư đúng 1 quả thì ném cho khỉ, giấu phần mình rồi dồn 4 phần còn lại thành đống như cũ. Cả 5 người đều làm vậy. Sáng ra cả nhóm chia đống còn lại thành 5 phần, vừa đủ không dư. Lúc đầu có ít nhất bao nhiêu quả dừa?",
+  goiY:["Mỗi lần chia: bớt 1 quả cho khỉ, phần còn lại chia hết cho 5, rồi giữ lại 4/5. Làm 5 lần như vậy, rồi sáng chia hết cho 5.","Mẹo: thêm 4 quả dừa \"ảo\" vào đống thì mỗi lần chia đều tròn, không dư. Đống có thêm 4 quả phải chia hết cho 5 năm lần liền: 5⁵ = 3125. Bớt lại 4 quả ảo."],
+  loiGiai:"3121 quả. Đêm: 3121→2496→1996→1596→1276→1020 (mỗi lần khỉ được 1 quả). Sáng: 1020 chia 5 được 204 quả mỗi người. Mẹo: 3121 + 4 = 3125 = 5⁵.",link:TT_KENH},
+ {id:"4-03",khu:4,ten:"Lạc đà chở chuối",phu:"3000 quả chuối, đi 1000 km, lạc đà ăn 1 quả mỗi km",view:"175K",loai:"camel",
+  de:"Bạn có 3000 quả chuối cần đưa tới chợ cách 1000 km. Lạc đà chở tối đa 1000 quả một lần, và cứ đi 1 km (đi hay về) là ăn 1 quả. Bạn được để chuối lại ở các trạm dọc đường rồi quay về lấy tiếp. Hãy chọn 2 trạm trung chuyển để tới chợ còn nhiều chuối nhất.",
+  goiY:["Khi còn hơn 2000 quả, mỗi km bạn phải đi 3 lượt tới và 2 lượt về, tốn 5 quả/km. Còn hơn 1000 quả thì tốn 3 quả/km. Đặt trạm đúng lúc số chuối vừa giảm tới mốc tròn.","Trạm 1 ở km 200 (còn đúng 2000 quả). Từ đó tốn 3 quả/km cho tới khi còn khoảng 1000 quả."],
+  loiGiai:"Trạm 1 ở km 200: 3000 − 5×200 = 2000 quả. Trạm 2 ở km 533: 2000 − 3×333 = 1001 quả, chở 1000 quả đi nốt 467 km. Tới chợ còn 533 quả.",link:TT_KENH},
+ {id:"4-04",khu:4,ten:"100 tù nhân & 1 bóng đèn",phu:"Ai sẽ dám nói: tất cả đã vào phòng?",view:"64,6K",loai:"bulb100",
+  de:"100 tù nhân bị nhốt riêng. Mỗi ngày quản ngục chọn ngẫu nhiên 1 người vào một căn phòng có 1 bóng đèn (lúc đầu tắt). Người đó được bật, tắt hoặc để nguyên đèn. Bất cứ lúc nào, một người có thể tuyên bố \"Cả 100 người đã vào phòng ít nhất 1 lần\". Đúng thì cả nhóm được thả, sai thì tất cả bị xử. Họ được bàn chiến thuật 1 lần duy nhất trước khi bị nhốt. Chiến thuật nào chắc chắn đúng?",
+  goiY:["Bóng đèn chỉ có 2 trạng thái, nên nó chỉ truyền được 1 \"tín hiệu\" mỗi lần. Cần một người chuyên nhận tín hiệu.","Chọn 1 người làm người đếm, chỉ người này được tắt đèn. Mỗi người khác chỉ bật đèn đúng 1 lần trong đời."],
+  loiGiai:"Chọn 1 người đếm. Người khác: lần đầu thấy đèn tắt thì bật lên, chỉ làm 1 lần duy nhất. Người đếm: thấy đèn sáng thì tắt và cộng 1. Đếm đủ 99 lần thì tuyên bố. Chắc chắn đúng, dù mất trung bình khoảng 28 năm.",link:TT_KENH},
+ {id:"4-05",khu:4,ten:"Chia đôi 8 lít dầu",phu:"Chỉ có bình 8 lít, 5 lít và 3 lít, không có vạch",view:"136,1K",loai:"jugs",
+  de:"Hai anh em được cha để lại 8 lít dầu đựng đầy trong bình 8 lít, phải chia đều mỗi người 4 lít. Trong nhà chỉ có thêm 1 bình 5 lít và 1 bình 3 lít, đều rỗng và không có vạch chia. Mỗi lần rót phải rót tới khi bình nhận đầy hoặc bình rót cạn. Hãy chia sao cho bình 8 lít và bình 5 lít mỗi bình có đúng 4 lít, càng ít lần rót càng tốt.",
+  goiY:["Rót 8 → 5 trước, rồi dùng bình 3 lít để \"đo\" bớt từ bình 5 lít.","8→5, 5→3, 3→8, 5→3, 8→5, 5→3, 3→8 (7 lần rót)."],
+  loiGiai:"7 lần rót: 8→5 (3,5,0) · 5→3 (3,2,3) · 3→8 (6,2,0) · 5→3 (6,0,2) · 8→5 (1,5,2) · 5→3 (1,4,3) · 3→8 (4,4,0).",link:TT_KENH},
+ {id:"4-06",khu:4,ten:"Ổ quay bắn sơn",phu:"2 viên sơn nằm liền nhau – quay lại hay bóp tiếp?",view:"139,3K",loai:"revolver",
+  de:"Trò chơi bắn sơn: ổ quay có 6 ổ, 2 viên sơn đỏ được nạp vào 2 ổ NẰM LIỀN NHAU, rồi ổ được quay ngẫu nhiên. Người chơi trước bóp cò vào áo mình: không có gì, áo vẫn sạch. Giờ tới lượt bạn. Bạn được chọn quay lại ổ đạn rồi mới bóp, hoặc bóp tiếp luôn. Chọn cách nào để áo sạch dễ hơn, và khả năng áo sạch là bao nhiêu?",
+  goiY:["Phát vừa rồi là ổ trống. Có 4 ổ trống, và ổ đi ngay sau mỗi ổ trống là ổ gì?","Trong 4 ổ trống, chỉ 1 ổ đứng ngay trước viên sơn. Bóp tiếp thì sạch 3/4. Quay lại thì sạch 4/6."],
+  loiGiai:"Bóp tiếp luôn, áo sạch với khả năng 3/4 = 75%. Trong 4 ổ trống chỉ có 1 ổ nằm ngay trước 2 viên sơn. Nếu quay lại, khả năng sạch chỉ còn 4/6 ≈ 67%.",link:TT_KENH},
+ {id:"4-07",khu:4,ten:"Nghịch lý 2 chiếc hộp",phu:"Hộp kia gấp đôi hoặc một nửa – có nên đổi?",view:"82,2K",loai:"twobox",
+  de:"Có 2 hộp tiền giống hệt nhau, một hộp có số tiền gấp đôi hộp kia. Bạn chọn 1 hộp, mở ra thấy 10 triệu. Một người bảo: \"Hộp kia 50% là 20 triệu, 50% là 5 triệu, trung bình 12,5 triệu, lớn hơn 10. Đổi đi!\" Nhưng nếu bạn đã chọn hộp kia, lập luận y hệt cũng bảo bạn đổi lại. Rốt cuộc đổi hộp có làm bạn được nhiều tiền hơn trung bình không? Lập luận trên sai ở đâu?",
+  goiY:["Cho máy chơi thật nhiều ván với 2 kiểu: luôn giữ và luôn đổi, rồi so trung bình.","Cái sai nằm ở chữ \"50% / 50%\". Người giấu tiền phải chọn số tiền theo một cách nào đó, không thể mọi mức tiền đều như nhau."],
+  loiGiai:"Đổi hay giữ trung bình như nhau. Chỗ sai: giả định \"hộp kia 50% gấp đôi, 50% một nửa\" với MỌI số tiền thấy được là không thể có. Gọi hai hộp là X và 2X: đổi thì lời X hoặc mất X, hai khả năng như nhau, trung bình bằng 0.",link:TT_KENH},
+ {id:"4-08",khu:4,ten:"Tung đồng xu không phải 50%",phu:"Tung bằng tay rồi bắt lấy – mặt nào lợi hơn?",view:"153,1K",loai:"coinbias",
+  de:"Các nhà khoa học từng cho hơn 48 người tung tổng cộng hơn 350.000 lần đồng xu bằng tay và bắt lấy. Kết quả không đúng 50/50! Theo bạn mặt nào hơi dễ ra hơn, và khoảng bao nhiêu phần trăm? Hãy thử cá cược với máy tung giả lập trước khi trả lời.",
+  goiY:["Không phải mặt ngửa hay mặt sấp. Hãy nghĩ tới tư thế đồng xu lúc rời tay.","Đồng xu khi bay hơi lắc như con quay, nên nó ở phía mặt ban đầu lâu hơn một chút."],
+  loiGiai:"Mặt hướng LÊN lúc bắt đầu tung ra nhiều hơn một chút, khoảng 51%. Đồng xu bay hơi lắc (như con quay) nên dành nhiều thời gian ở mặt ban đầu hơn.",link:TT_KENH},
+ {id:"4-09",khu:4,ten:"Bẫy số dư: 1 nghìn biến mất",phu:"27 + 2 = 29, vậy 1 nghìn đi đâu?",view:"66,9K",loai:"missing",
+  de:"3 người bạn thuê phòng giá 30 nghìn, mỗi người góp 10 nghìn. Sau đó chủ nhà nghỉ thấy tính nhầm, phòng chỉ 25 nghìn, nên đưa nhân viên 5 nghìn trả lại. Nhân viên giấu đi 2 nghìn, chỉ trả mỗi người 1 nghìn. Vậy mỗi người trả 9 nghìn, 3 × 9 = 27, cộng 2 nghìn nhân viên giữ là 29. Còn 1 nghìn đi đâu? Hãy lần theo từng đồng tiền.",
+  goiY:["Đừng cộng theo lời kể. Hãy hỏi: 27 nghìn mà 3 người đã trả đang nằm trong túi ai?","27 = 25 (chủ nhà) + 2 (nhân viên). Cộng 2 vào 27 là cộng trùng."],
+  loiGiai:"Không mất đồng nào. 27 nghìn 3 người đã trả gồm 25 nghìn của chủ nhà + 2 nghìn nhân viên giữ. Đúng ra phải lấy 27 + 3 nghìn được trả lại = 30. Phép \"27 + 2\" sai vì 2 nghìn đã nằm sẵn trong 27.",link:TT_KENH}
 
 ];
 
@@ -366,7 +411,7 @@ const golds=()=>Math.floor(full3()/5);
 const diamond=()=>golds()>=5;
 /* ĐẶC QUYỀN QUA KHU: giải được cả 9 màn của một khu (không tính màn chịu thua) thì
    được +3 🎟 vé gợi ý (một lần) và huy hiệu của khu hiện cạnh tên trên bản đồ, bảng xếp hạng. */
-const DQ=[{khu:1,icon:"🔍",ten:"Mắt thám tử"},{khu:2,icon:"🧠",ten:"Chiến lược gia"},{khu:3,icon:"👑",ten:"Trùm cuối"}];
+const DQ=[{khu:1,icon:"🔍",ten:"Mắt thám tử"},{khu:2,icon:"🧠",ten:"Chiến lược gia"},{khu:3,icon:"👑",ten:"Trùm cuối"},{khu:4,icon:"💠",ten:"Bậc thầy tư duy"}];
 const VE_KHU=3;
 const passedS=(st,k)=>{const z=zoneLv(k).filter(l=>l.loai!=="soon");return z.length>0&&z.every(l=>(st||{})[l.id]>0)};
 const passed=k=>passedS(P.stars,k);
@@ -443,6 +488,15 @@ const IC={
 "3-06":`<rect x="6" y="6" width="36" height="36" rx="4" fill="#1d4ed8"/><text x="24" y="31" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="Oswald,Impact">P</text><rect x="26" y="32" width="20" height="10" rx="3" fill="#ff2d3d"/><circle cx="31" cy="42" r="2.5" fill="#111"/><circle cx="41" cy="42" r="2.5" fill="#111"/>`,
 "3-07":`<g><path d="M2 22 h10 l-2 -8 h-6Z" fill="#ff2d3d"/><path d="M13 22 h10 l-2 -8 h-6Z" fill="#ff2d3d"/><path d="M24 22 h10 l-2 -8 h-6Z" fill="#4aa3ff"/><path d="M35 22 h10 l-2 -8 h-6Z" fill="#4aa3ff"/></g><g fill="#e8c39a"><circle cx="7" cy="27" r="4.5"/><circle cx="18" cy="27" r="4.5"/><circle cx="29" cy="27" r="4.5"/><circle cx="40" cy="27" r="4.5"/></g><path d="M24 34 v10" stroke="#ffd60a" stroke-width="2" stroke-dasharray="2 2"/>`,
 "3-08":`<rect x="6" y="4" width="20" height="42" fill="#444"/><g fill="#ffd60a"><rect x="9" y="8" width="5" height="4"/><rect x="18" y="8" width="5" height="4"/><rect x="9" y="16" width="5" height="4"/><rect x="18" y="24" width="5" height="4"/><rect x="9" y="32" width="5" height="4"/></g><rect x="32" y="18" width="10" height="17" rx="2" fill="#111" stroke="#bbb" stroke-width="1.5" transform="rotate(20 37 26)"/><path d="M34 40 l3 4 l3 -4" stroke="#ff2d3d" stroke-width="2" fill="none"/>`,
+"4-01":`<circle cx="24" cy="24" r="17" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="3 3"/><g fill="#e8c39a"><circle cx="24" cy="7" r="3.5"/><circle cx="41" cy="24" r="3.5"/><circle cx="7" cy="24" r="3.5"/><circle cx="12" cy="36" r="3.5"/></g><circle cx="36" cy="36" r="4.5" fill="#ffd60a" stroke="#ff2d3d" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="#ffd60a" stroke="#ff2d3d" stroke-width="2"/><path d="M22 41 l4 4 M26 41 l-4 4 M34 9 l4 4 M38 9 l-4 4" stroke="#ff2d3d" stroke-width="2"/>`,
+"4-02":`<g fill="#7a5230"><circle cx="12" cy="36" r="7"/><circle cx="24" cy="38" r="7"/><circle cx="18" cy="28" r="7"/></g><g fill="#3d2814"><circle cx="10" cy="34" r="1.3"/><circle cx="22" cy="36" r="1.3"/><circle cx="16" cy="26" r="1.3"/></g><circle cx="37" cy="17" r="8" fill="#8a6640"/><circle cx="37" cy="19" r="5" fill="#e8c39a"/><circle cx="35" cy="18" r="1" fill="#111"/><circle cx="39" cy="18" r="1" fill="#111"/><circle cx="29" cy="15" r="3" fill="#8a6640"/><circle cx="45" cy="15" r="3" fill="#8a6640"/><path d="M37 25 q6 10 0 18" stroke="#8a6640" stroke-width="3" fill="none"/>`,
+"4-03":`<path d="M4 40 Q24 34 44 40" stroke="#c8961e" stroke-width="3" fill="none"/><path d="M8 34 v-8 q0-6 6-8 q4 -6 8 0 q4 -4 8 0 l4 -6 q4 -2 6 2 l-2 4 l-4 0 v16" fill="#c8961e"/><g stroke="#c8961e" stroke-width="3"><line x1="12" y1="34" x2="12" y2="42"/><line x1="32" y1="34" x2="32" y2="42"/></g><path d="M18 14 q4 -8 10 -4" stroke="#ffd60a" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+"4-04":`<rect x="4" y="4" width="40" height="40" rx="4" fill="#1b1b22" stroke="#555"/><line x1="24" y1="4" x2="24" y2="14" stroke="#777" stroke-width="2"/><circle cx="24" cy="22" r="8" fill="#ffd60a"/><rect x="20" y="29" width="8" height="5" fill="#aaa"/><g stroke="#888" stroke-width="2"><line x1="10" y1="36" x2="10" y2="44"/><line x1="16" y1="36" x2="16" y2="44"/><line x1="32" y1="36" x2="32" y2="44"/><line x1="38" y1="36" x2="38" y2="44"/></g>`,
+"4-05":`<rect x="3" y="8" width="16" height="34" rx="4" fill="#1b1b22" stroke="#bbb" stroke-width="1.5"/><rect x="5" y="25" width="12" height="15" rx="3" fill="#e0b44a"/><rect x="22" y="18" width="13" height="24" rx="4" fill="#1b1b22" stroke="#bbb" stroke-width="1.5"/><rect x="24" y="28" width="9" height="12" rx="3" fill="#e0b44a"/><rect x="37" y="28" width="9" height="14" rx="3" fill="#1b1b22" stroke="#bbb" stroke-width="1.5"/><text x="11" y="20" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">4</text><text x="28.5" y="25" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">4</text>`,
+"4-06":`<circle cx="24" cy="24" r="19" fill="#3a3a48" stroke="#999" stroke-width="2"/><g><circle cx="24" cy="11" r="5" fill="#ff2d3d"/><circle cx="35.3" cy="17.5" r="5" fill="#ff2d3d"/><circle cx="35.3" cy="30.5" r="5" fill="#111"/><circle cx="24" cy="37" r="5" fill="#111"/><circle cx="12.7" cy="30.5" r="5" fill="#111" stroke="#ffd60a" stroke-width="2"/><circle cx="12.7" cy="17.5" r="5" fill="#111"/></g><circle cx="24" cy="24" r="3" fill="#777"/>`,
+"4-07":`<rect x="3" y="18" width="18" height="18" rx="2" fill="#ff2d3d"/><rect x="11" y="18" width="2" height="18" fill="#ffd60a"/><rect x="27" y="18" width="18" height="18" rx="2" fill="#ff2d3d"/><rect x="35" y="18" width="2" height="18" fill="#ffd60a"/><text x="12" y="13" text-anchor="middle" font-size="9" font-weight="800" fill="#3ddc84">X</text><text x="36" y="13" text-anchor="middle" font-size="9" font-weight="800" fill="#3ddc84">2X</text><path d="M18 42 h12 M27 39 l3 3 l-3 3" stroke="#fff" stroke-width="2" fill="none"/>`,
+"4-08":`<ellipse cx="24" cy="26" rx="15" ry="6" fill="#c8961e"/><ellipse cx="24" cy="23" rx="15" ry="6" fill="#ffd60a"/><text x="24" y="26" text-anchor="middle" font-size="7" font-weight="800" fill="#8a5a00">51%</text><path d="M10 12 q14 -12 28 0" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="3 2"/><path d="M36 9 l3 3 l-4 1" stroke="#fff" stroke-width="2" fill="none"/>`,
+"4-09":`<rect x="4" y="14" width="30" height="18" rx="2" fill="#3ddc84" transform="rotate(-8 19 23)"/><rect x="12" y="20" width="30" height="18" rx="2" fill="#2a9d5a"/><text x="27" y="33" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">1K</text><text x="40" y="14" text-anchor="middle" font-size="14" font-weight="800" fill="#ff2d3d">?</text>`,
 "3-09":`<g fill="#8a6640" stroke="#c8961e"><rect x="4" y="4" width="11" height="11" rx="1"/><rect x="18" y="4" width="11" height="11" rx="1"/><rect x="32" y="4" width="11" height="11" rx="1"/><rect x="4" y="18" width="11" height="11" rx="1"/><rect x="32" y="18" width="11" height="11" rx="1"/><rect x="4" y="32" width="11" height="11" rx="1"/><rect x="18" y="32" width="11" height="11" rx="1"/><rect x="32" y="32" width="11" height="11" rx="1"/></g><circle cx="23.5" cy="23.5" r="6" fill="none" stroke="#ffd60a" stroke-width="2.5"/><path d="M27 18 l3 1 l-1 3" stroke="#ffd60a" stroke-width="2" fill="none"/>`};
 const lvIcon=id=>`<svg class="ic" viewBox="0 0 48 48" aria-hidden="true">${IC[id]||""}</svg>`;
 
@@ -1835,6 +1889,202 @@ GAMES.wolves=(A)=>{
 };
 
 /* Nhạc trinh thám tự tạo bằng Web Audio (không dùng file nhạc có bản quyền) */
+/* ====== KHU 4 · DIAMOND ====== */
+/* 4-01 Josephus 41 người */
+GAMES.josephus=(A)=>{
+  const N=41;let pick=[],out=[],timer=null,busy=false;
+  function svg(){const R=128,cx=160,cy=160;let s=`<svg class="jring" viewBox="0 0 320 320" role="img" aria-label="Vòng tròn 41 người">`;
+    s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#2a2a2a" stroke-width="2" stroke-dasharray="4 5"/>`;
+    for(let i=0;i<N;i++){const a=-Math.PI/2+i*2*Math.PI/N,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a),o=out.indexOf(i+1),p=pick.includes(i+1);
+      const fill=o>=0?"#3a3a3a":p?"#ffd60a":"#e8c39a",tx=o>=0?"#777":"#111";
+      s+=`<g data-s="${i+1}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="11" fill="${fill}" stroke="${p?"#ff2d3d":"#111"}" stroke-width="${p?3:1.5}"/>`;
+      s+=o>=0?`<path d="M${x-5} ${y-5} L${x+5} ${y+5} M${x+5} ${y-5} L${x-5} ${y+5}" stroke="#ff2d3d" stroke-width="2"/>`:`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="800" fill="${tx}">${i+1}</text>`;
+      s+=`</g>`}
+    s+=`<text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="13" fill="#9a9a9a">Còn lại</text><text x="${cx}" y="${cy+20}" text-anchor="middle" font-size="26" font-weight="800" fill="#ffd60a" font-family="Oswald,Impact">${N-out.length}</text></svg>`;return s}
+  function draw(){
+    A.innerHTML=`<div class="sub">Chạm vào 2 người để chọn chỗ đứng cho bạn và bạn thân (đang chọn: ${pick.length?pick.join(" và "):"chưa có"}).</div>
+    <div class="jwrap">${svg()}</div>
+    <div class="row"><button class="pri" id="go" ${pick.length<2||busy?"disabled":""}>▶ Bắt đầu đếm 1-2-3</button><button class="ghost" id="rs" ${busy?"disabled":""}>↻ Chọn lại</button></div>
+    <div class="log" id="lg">${out.length?"Thứ tự bị loại: "+out.join(", "):"Ai đếm tới 3 thì bị loại. Vòng đầu sẽ loại 3, 6, 9, …"}</div>`;
+    A.querySelectorAll("[data-s]").forEach(g=>g.onclick=()=>{if(busy||out.length)return;const s=+g.dataset.s;
+      if(pick.includes(s))pick=pick.filter(x=>x!==s);else if(pick.length<2)pick.push(s);else say("Chỉ chọn 2 chỗ thôi. Chạm lại 1 chỗ để bỏ chọn.","info");draw()});
+    A.querySelector("#go").onclick=run;A.querySelector("#rs").onclick=()=>{pick=[];out=[];say("");draw()};
+  }
+  function run(){busy=true;out=[];const a=Array.from({length:N},(_,i)=>i+1);let i=0;const order=[];
+    while(a.length>2){i=(i+2)%a.length;order.push(a.splice(i,1)[0])}
+    const fast=matchMedia("(prefers-reduced-motion: reduce)").matches;let k=0;
+    const step=()=>{out.push(order[k++]);draw();if(k<order.length)timer=setTimeout(step,fast?0:110);else done(a)};step()}
+  function done(last){busy=false;draw();const ok=pick.every(p=>last.includes(p));
+    if(ok)return win(`Hai người cuối cùng là ${last.join(" và ")}: đúng là bạn và bạn thân!`);
+    const s=pick.filter(p=>last.includes(p));
+    wrong(`Hai người còn lại cuối cùng là ${last.join(" và ")}. ${s.length?"Chỉ 1 trong 2 người của bạn sống sót.":"Cả hai người của bạn đều bị loại."} Bấm Chọn lại để thử lần nữa.`)}
+  draw();
+};
+
+/* 4-02 5 thủy thủ, con khỉ */
+GAMES.sailors=(A)=>{
+  A.innerHTML=`<div class="sailrow">${[0,1,2,3,4].map(i=>`<div>${fig(["man","guard","kid","man","guard"][i],["#f2f2f2","#d6d6d6","#e8c39a","#bdbdbd","#f2f2f2"][i],50)}<span class="muted">Thủy thủ ${i+1}</span></div>`).join("")}<div><span style="font-size:2.2rem">🐒</span><span class="muted">Con khỉ</span></div></div>
+  <div class="de"><div class="row"><label for="nn">Số dừa lúc đầu</label><input type="number" id="nn" inputmode="numeric" min="1" style="width:120px"><button id="sim">🥥 Thử chia</button></div>
+  <div class="log" id="lg">Nhập một số rồi bấm Thử chia, máy sẽ diễn lại đêm hôm đó.</div>
+  <button class="pri" id="ok">Chốt đáp án</button></div>`;
+  const lg=A.querySelector("#lg");
+  function check(n){const L=[];let x=n;for(let i=1;i<=5;i++){if(x<6||(x-1)%5){L.push(`❌ Thủy thủ ${i} thấy ${x} quả: bớt 1 cho khỉ còn ${x-1}, không chia đều được cho 5.`);return{ok:false,L}}
+      const p=(x-1)/5;L.push(`🌙 Thủy thủ ${i}: ${x} quả → khỉ 1, giấu ${p}, còn ${x-1-p}`);x=x-1-p}
+    if(x%5){L.push(`❌ Sáng ra còn ${x} quả, chia 5 dư ${x%5}.`);return{ok:false,L}}
+    L.push(`☀️ Sáng: ${x} quả chia đều 5 người, mỗi người ${x/5} quả. Hợp lệ!`);return{ok:true,L}}
+  A.querySelector("#sim").onclick=()=>{const n=Math.floor(+A.querySelector("#nn").value);if(!(n>0))return say("Nhập số dừa trước đã.","info");lg.textContent=check(n).L.join("\n")};
+  A.querySelector("#ok").onclick=()=>{const n=Math.floor(+A.querySelector("#nn").value);if(!(n>0))return say("Nhập số dừa trước đã.","info");
+    const r=check(n);lg.textContent=r.L.join("\n");
+    if(!r.ok)return wrong(`${n} quả không chia được như câu chuyện. Xem diễn biến ở khung trên.`);
+    if(n>3121)return wrong(`${n} quả chia được, nhưng chưa phải số NHỎ NHẤT.`);
+    win("3121 quả: số nhỏ nhất thỏa mãn cả 5 lần chia đêm và lần chia buổi sáng.")};
+};
+
+/* 4-03 Lạc đà chở chuối */
+GAMES.camel=(A)=>{
+  let d1=300,d2=600;
+  function calc(a,b){const L=[];let B=3000;
+    const seg=(from,to)=>{const d=to-from;if(d<=0)return;const n=Math.ceil(B/1000),c=(2*n-1)*d;
+      L.push(`Km ${from}→${to}: ${B} quả cần ${n} chuyến chở, đi ${n} lượt tới + ${n-1} lượt về = ${2*n-1} lần × ${d} km = ăn ${c} quả`);B=Math.max(0,B-c)};
+    seg(0,a);L.push(`📍 Trạm 1 (km ${a}): còn ${B} quả`);seg(a,b);L.push(`📍 Trạm 2 (km ${b}): còn ${B} quả`);
+    const lay=Math.min(B,1000),rest=1000-b;if(B>1000)L.push(`Chặng cuối chỉ chở được 1000 quả, bỏ lại ${B-1000} quả.`);
+    const end=Math.max(0,lay-rest);L.push(`Km ${b}→1000: chở ${lay} quả, ăn ${rest} quả`);return{end,L,at:[3000,0,0]}}
+  function svg(r,a,b){const X=k=>20+k*0.3;return `<svg viewBox="0 0 340 90" class="camelsvg" aria-hidden="true"><rect width="340" height="90" rx="10" fill="#2a1f0e"/>
+    <path d="M0 70 Q60 60 120 70 T240 68 T340 70 V90 H0Z" fill="#c8961e" opacity=".5"/><line x1="${X(0)}" y1="64" x2="${X(1000)}" y2="64" stroke="#e0b44a" stroke-width="3" stroke-dasharray="6 4"/>
+    ${[[0,"Kho"],[a,"Trạm 1"],[b,"Trạm 2"],[1000,"Chợ"]].map(([k,t])=>`<circle cx="${X(k)}" cy="64" r="5" fill="${t==="Chợ"?"#3ddc84":t==="Kho"?"#fff":"#ffd60a"}"/><text x="${X(k)}" y="84" text-anchor="middle" font-size="9" fill="#f2e6c8">${t}</text>`).join("")}
+    <text x="${X(1000)}" y="40" text-anchor="middle" font-size="20">🏪</text><text x="${X((a+b)/2)}" y="52" text-anchor="middle" font-size="24">🐫</text><text x="${X(0)}" y="46" text-anchor="middle" font-size="16">🍌</text></svg>`}
+  function draw(){A.innerHTML=`${svg(null,d1,d2)}
+    <div class="de"><div class="row"><label for="r1">📍 Trạm 1 ở km</label><input type="number" id="n1" value="${d1}" min="0" max="1000"></div><input type="range" id="r1" min="0" max="1000" value="${d1}" style="width:100%">
+    <div class="row"><label for="r2">📍 Trạm 2 ở km</label><input type="number" id="n2" value="${d2}" min="0" max="1000"></div><input type="range" id="r2" min="0" max="1000" value="${d2}" style="width:100%">
+    <div class="row"><button class="pri" id="go">🐫 Xuất phát</button></div><div class="log" id="lg">Chọn 2 trạm rồi bấm Xuất phát. Lạc đà sẽ chở hết chuối từ kho tới trạm 1, rồi từ trạm 1 tới trạm 2, rồi đi thẳng ra chợ.</div></div>`;
+    const sync=(k,v)=>{v=Math.max(0,Math.min(1000,Math.round(+v||0)));if(k===1)d1=v;else d2=v;A.querySelector("#n"+k).value=v;A.querySelector("#r"+k).value=v};
+    ["1","2"].forEach(k=>{A.querySelector("#r"+k).oninput=e=>sync(+k,e.target.value);A.querySelector("#n"+k).onchange=e=>sync(+k,e.target.value)});
+    A.querySelector("#go").onclick=()=>{if(d2<d1)return say("Trạm 2 phải xa hơn (hoặc bằng) trạm 1.","info");const r=calc(d1,d2);
+      A.querySelector("#lg").textContent=r.L.join("\n")+`\n🏪 Tới chợ còn ${r.end} quả chuối.`;
+      if(r.end>=533)return win(`Tới chợ còn ${r.end} quả, đúng là nhiều nhất có thể!`);
+      wrong(`Tới chợ còn ${r.end} quả. Vẫn có cách đặt trạm để còn nhiều hơn.`)};}
+  draw();
+};
+
+/* 4-04 100 tù nhân & 1 bóng đèn */
+GAMES.bulb100=(A)=>{
+  const ST={a:"Ai vào phòng lần đầu thì bật đèn. Ai thấy đèn đã bật thì tuyên bố.",b:"Chọn 1 người đếm, chỉ người này được tắt đèn. Mỗi người khác bật đèn đúng 1 lần (khi thấy đèn tắt). Người đếm thấy đèn sáng thì tắt và cộng 1.",c:"Đợi đúng 100 ngày rồi tuyên bố.",d:"Mỗi người vào phòng thì đổi trạng thái đèn. Khi đèn bật lần thứ 100 thì tuyên bố."};
+  A.innerHTML=`<div class="row">${fig("guard","#9a9a9a",58)}<div class="bulbroom"><svg viewBox="0 0 80 80" width="70" height="70" aria-hidden="true"><line x1="40" y1="0" x2="40" y2="20" stroke="#555" stroke-width="2"/><circle id="bl" cx="40" cy="36" r="15" fill="#555"/><rect x="33" y="50" width="14" height="9" rx="2" fill="#999"/></svg></div>${fig("man","#f2f2f2",54)}<div class="muted">Mỗi ngày 1 người vào phòng</div></div>
+  <div class="de"><div class="sub">Chiến thuật của cả nhóm</div>${Object.entries(ST).map(([k,t])=>`<label class="row" style="flex-wrap:nowrap;align-items:flex-start"><input type="radio" name="st" value="${k}" style="min-height:0;margin-top:5px"><span>${t}</span></label>`).join("")}
+  <button id="sim">🔁 Mô phỏng 200 lần chiến thuật đã chọn</button><div class="log" id="lg">Kết quả mô phỏng hiện ở đây.</div>
+  <div class="row"><label for="k">Người đếm phải tắt đèn bao nhiêu lần rồi mới tuyên bố?</label><input type="number" id="k" inputmode="numeric"></div>
+  <button class="pri" id="ok">Trả lời</button></div>`;
+  const bl=A.querySelector("#bl");
+  function one(s){let light=false,seen=new Set(),day=0,cnt=0,did=new Set(),flips=0;
+    while(day<200000){day++;const p=rnd(100);seen.add(p);
+      if(s==="a"){if(light)return{ok:seen.size===100,day};light=true}
+      else if(s==="b"){if(p===0){if(light){light=false;cnt++;if(cnt===99)return{ok:seen.size===100,day}}}else if(!light&&!did.has(p)){light=true;did.add(p)}}
+      else if(s==="c"){if(day===100)return{ok:seen.size===100,day}}
+      else{light=!light;if(light){flips++;if(flips===100)return{ok:seen.size===100,day}}}}
+    return{ok:false,day}}
+  A.querySelector("#sim").onclick=()=>{const s=(A.querySelector("[name=st]:checked")||{}).value;if(!s)return say("Chọn 1 chiến thuật trước đã.","info");
+    let ok=0,days=0;for(let i=0;i<200;i++){const r=one(s);if(r.ok)ok++;days+=r.day}
+    bl.setAttribute("fill",s==="b"?"#ffd60a":"#555");
+    A.querySelector("#lg").textContent=`200 lần thử:\n✅ Cả nhóm được thả: ${ok} lần (${Math.round(ok/2)}%)\n📅 Trung bình tuyên bố sau ${Math.round(days/200).toLocaleString("vi-VN")} ngày (~${(days/200/365).toFixed(1)} năm)`};
+  A.querySelector("#ok").onclick=()=>{const s=(A.querySelector("[name=st]:checked")||{}).value,k=+A.querySelector("#k").value;
+    if(s!=="b")return wrong("Chiến thuật này có lúc tuyên bố khi vẫn còn người chưa vào phòng. Thử mô phỏng xem.");
+    if(k!==99)return wrong(k===100?"Người đếm không cần đếm chính mình.":"Số lần tắt đèn chưa đúng. Có bao nhiêu người KHÁC người đếm?");
+    win()};
+};
+
+/* 4-05 Chia 8 lít dầu */
+GAMES.jugs=(A)=>{
+  const CAP=[8,5,3];let v,src,log;
+  function reset(){v=[8,0,0];src=null;log=[];draw()}
+  function jug(i){const h=CAP[i]*16,f=v[i]*16;return `<button class="jug ${src===i?"on":""}" data-j="${i}"><svg viewBox="0 0 60 ${h+16}" style="height:${h/1.4+20}px" aria-hidden="true"><rect x="8" y="6" width="44" height="${h}" rx="8" fill="#1b1b22" stroke="#bbb" stroke-width="2"/><rect x="10" y="${6+h-f}" width="40" height="${f}" rx="6" fill="#e0b44a"/>${[...Array(CAP[i]+1).keys()].slice(1,-1).map(k=>`<line x1="44" x2="52" y1="${6+h-k*16}" y2="${6+h-k*16}" stroke="#555"/>`).join("")}</svg><b>${v[i]} / ${CAP[i]} lít</b><span class="muted">Bình ${CAP[i]} lít</span></button>`}
+  function draw(){A.innerHTML=`<div class="row">${fig("man","#f2f2f2",54)}${fig("kid","#e8c39a",54)}<div class="muted">Hai anh em mỗi người cần đúng 4 lít.</div></div>
+    <div class="sub">${src===null?"Chạm bình để RÓT ĐI.":`Rót từ bình ${CAP[src]} lít sang bình nào?`}</div>
+    <div class="jugs">${[0,1,2].map(jug).join("")}</div>
+    <div class="row"><span class="muted">Đã rót ${log.length} lần</span><button class="ghost" id="rs">↻ Làm lại</button></div>
+    <div class="log">${log.length?log.join("\n"):"Các lần rót sẽ hiện ở đây."}</div>`;
+    A.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>tap(+b.dataset.j));A.querySelector("#rs").onclick=()=>{say("");reset()}}
+  function tap(i){if(src===null){if(!v[i])return say("Bình này đang rỗng.","info");src=i;say("");return draw()}
+    if(i===src){src=null;return draw()}
+    const m=Math.min(v[src],CAP[i]-v[i]);if(!m){src=null;say("Bình nhận đã đầy rồi.","info");return draw()}
+    v[src]-=m;v[i]+=m;log.push(`${log.length+1}. Bình ${CAP[src]}→${CAP[i]}: (${v.join(", ")})`);src=null;draw();
+    if(v[0]===4&&v[1]===4){const n=log.length;if(n>7)cur.wrong+=n>11?4:2;
+      win(n<=7?`Chỉ ${n} lần rót, ít nhất có thể!`:`Chia xong sau ${n} lần rót. Cách nhanh nhất chỉ cần 7 lần.`)}}
+  reset();
+};
+
+/* 4-06 Ổ quay bắn sơn */
+GAMES.revolver=(A)=>{
+  let st={sp:[0,0],go:[0,0]};
+  function cyl(hi){let s=`<svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#3a3a48" stroke="#999" stroke-width="3"/>`;
+    for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3,x=60+34*Math.cos(a),y=60+34*Math.sin(a);s+=`<circle cx="${x}" cy="${y}" r="13" fill="${i<2?"#ff2d3d":"#111"}" stroke="${hi===i?"#ffd60a":"#777"}" stroke-width="${hi===i?4:2}"/>`}
+    return s+`<circle cx="60" cy="60" r="8" fill="#777"/></svg>`}
+  const pct=([w,n])=>n?Math.round(w/n*100)+"%":"–";
+  function draw(){A.innerHTML=`<div class="row">${cyl()}<div>${fig("man","#f2f2f2",56)}<div class="muted">Áo trắng: trúng sơn là bị loại</div></div></div>
+    <div class="muted">2 ổ đỏ là 2 viên sơn nằm liền nhau. Ổ quay sẽ xoay tới ổ kế tiếp sau mỗi lần bóp cò.</div>
+    <button id="sim">🔁 Cho máy chơi 1000 ván mỗi cách</button>
+    <div class="log">Quay lại rồi bóp: áo sạch ${st.sp[0]}/${st.sp[1]} (${pct(st.sp)})\nBóp tiếp luôn: áo sạch ${st.go[0]}/${st.go[1]} (${pct(st.go)})\n(chỉ tính các ván mà phát đầu không có sơn)</div>
+    <div class="de"><div class="sub">Lựa chọn của bạn</div><div class="row"><select id="c"><option value="">chọn</option><option value="sp">Quay lại ổ rồi bóp</option><option value="go">Bóp tiếp luôn</option><option value="eq">Như nhau</option></select>
+    <span>áo sạch</span><select id="p"><option value="">chọn</option><option>1/2</option><option>2/3</option><option>3/4</option><option>5/6</option></select></div>
+    <button class="pri" id="ok">Trả lời</button></div>`;
+    A.querySelector("#sim").onclick=()=>{let k=0;while(k<1000){const p=rnd(6);if(p<2)continue;k++;st.go[1]++;if((p+1)%6>=2)st.go[0]++;st.sp[1]++;if(rnd(6)>=2)st.sp[0]++}draw()};
+    A.querySelector("#ok").onclick=()=>{const c=A.querySelector("#c").value,p=A.querySelector("#p").value;
+      if(c==="go"&&p==="3/4")return win();wrong(c==="go"?"Đúng là nên bóp tiếp, nhưng khả năng chưa đúng.":"Chưa đúng. Thử mô phỏng rồi so 2 dòng thống kê.")}}
+  draw();
+};
+
+/* 4-07 Nghịch lý 2 chiếc hộp */
+GAMES.twobox=(A)=>{
+  let st={keep:0,sw:0,n:0};
+  const fmtM=x=>(x/1e6).toLocaleString("vi-VN",{maximumFractionDigits:2})+" tr";
+  function draw(){A.innerHTML=`<div class="row"><div class="tbox">🎁<b>Hộp bạn chọn</b><span class="sub">10 triệu</span></div><div class="tbox">🎁<b>Hộp kia</b><span class="sub">5 tr hay 20 tr?</span></div>${fig("man","#d6d6d6",54)}</div>
+    <div class="muted">Máy làm người giấu tiền: mỗi ván chọn ngẫu nhiên X từ 1 đến 100 triệu, bỏ X vào một hộp và 2X vào hộp kia. Bạn chọn ngẫu nhiên 1 hộp.</div>
+    <button id="sim">🔁 Chơi 100.000 ván</button>
+    <div class="log">${st.n?`Sau ${st.n.toLocaleString("vi-VN")} ván:\nLuôn GIỮ hộp: trung bình ${fmtM(st.keep/st.n)}\nLuôn ĐỔI hộp: trung bình ${fmtM(st.sw/st.n)}`:"Kết quả hiện ở đây."}</div>
+    <div class="de"><div class="sub">Kết luận</div>
+    <div class="row"><label for="a1">Đổi hộp thì trung bình</label><select id="a1"><option value="">chọn</option><option value="more">được nhiều hơn</option><option value="eq">như nhau</option><option value="less">được ít hơn</option></select></div>
+    <div class="row"><label for="a2">Lập luận \"12,5 triệu\" sai vì</label><select id="a2" style="max-width:100%"><option value="">chọn</option><option value="x">Tính trung bình sai, phải là 10 triệu</option><option value="y">Giả định hộp kia luôn 50% gấp đôi, 50% một nửa là không thể có</option><option value="z">Tiền trong hộp thay đổi khi bạn mở ra</option></select></div>
+    <button class="pri" id="ok">Trả lời</button></div>`;
+    A.querySelector("#sim").onclick=()=>{for(let i=0;i<1e5;i++){const x=(1+rnd(100))*1e6,me=rnd(2)?x:2*x;st.keep+=me;st.sw+=3*x-me;st.n++}draw()};
+    A.querySelector("#ok").onclick=()=>{const a=A.querySelector("#a1").value,b=A.querySelector("#a2").value;
+      if(a!=="eq")return wrong("Xem lại kết quả 100.000 ván.");if(b!=="y")return wrong("Phép tính 12,5 triệu không sai. Cái sai nằm ở giả định ban đầu.");win()}}
+  draw();
+};
+
+/* 4-08 Tung đồng xu không phải 50% */
+GAMES.coinbias=(A)=>{
+  let up="N",hist=[],hit=0;
+  const flip=()=>Math.random()<.508?up:(up==="N"?"S":"N");
+  function draw(){A.innerHTML=`<div class="row">${fig("girl","#f2f2f2",56)}<div class="coinbig">${up==="N"?"🙂":"🪙"}<span class="muted">Mặt hướng lên: <b>${up==="N"?"NGỬA":"SẤP"}</b></span></div></div>
+    <div class="row"><button id="tg">🔄 Đổi mặt hướng lên</button><button id="t1">🪙 Tung 1 lần</button><button id="tk">Tung 10.000 lần</button></div>
+    <div class="log" id="lg">${hist.length?`Đã tung ${hist.length.toLocaleString("vi-VN")} lần, ra đúng mặt ban đầu ${hit.toLocaleString("vi-VN")} lần (${(hit/hist.length*100).toFixed(1)}%).\nLần cuối: ${hist[hist.length-1]}`:"Máy tung giả lập theo kết quả thí nghiệm thật."}</div>
+    <div class="de"><div class="row"><label for="m">Mặt dễ ra hơn là</label><select id="m"><option value="">chọn</option><option value="n">Mặt ngửa</option><option value="s">Mặt sấp</option><option value="u">Mặt hướng lên lúc tung</option><option value="d">Mặt hướng xuống lúc tung</option></select></div>
+    <div class="row"><label for="p">khoảng</label><select id="p"><option value="">chọn</option><option>50%</option><option>51%</option><option>55%</option><option>60%</option></select></div>
+    <button class="pri" id="ok">Trả lời</button></div>`;
+    A.querySelector("#tg").onclick=()=>{up=up==="N"?"S":"N";draw()};
+    const go=k=>{for(let i=0;i<k;i++){const r=flip();if(r===up)hit++;hist.push(r==="N"?"Ngửa":"Sấp")}if(hist.length>2e5)hist=hist.slice(-10);draw()};
+    A.querySelector("#t1").onclick=()=>go(1);A.querySelector("#tk").onclick=()=>go(1e4);
+    A.querySelector("#ok").onclick=()=>{const m=A.querySelector("#m").value,p=A.querySelector("#p").value;
+      if(m!=="u")return wrong(m==="n"||m==="s"?"Ngửa hay sấp không quan trọng. Điều quan trọng là tư thế lúc rời tay.":"Chưa đúng. Thử tung 10.000 lần xem.");
+      if(p!=="51%")return wrong("Đúng mặt rồi, nhưng mức chênh lệch chưa đúng.");win()}}
+  draw();
+};
+
+/* 4-09 Bẫy số dư: 1 nghìn biến mất */
+GAMES.missing=(A)=>{
+  A.innerHTML=`<div class="cards">${["Khách A","Khách B","Khách C"].map((n,i)=>`<div class="card">${fig(["man","girl","kid"][i],"#f2f2f2",52)}<b style="text-align:center">${n}</b><span class="muted" style="text-align:center">trả 9 nghìn</span></div>`).join("")}</div>
+  <div class="cards"><div class="card">${fig("granny","#d6d6d6",52)}<b style="text-align:center">Chủ nhà nghỉ</b></div><div class="card">${fig("guard","#bdbdbd",52)}<b style="text-align:center">Nhân viên</b></div></div>
+  <div class="de"><div class="sub">Lần theo 27 nghìn mà 3 người đã trả</div>
+  <div class="row"><label for="c1">Chủ nhà giữ</label><input type="number" id="c1" inputmode="numeric"><span>nghìn</span></div>
+  <div class="row"><label for="c2">Nhân viên giữ</label><input type="number" id="c2" inputmode="numeric"><span>nghìn</span></div>
+  <div class="row"><label for="c3">Muốn ra đủ 30 nghìn, phải lấy 27 cộng</label><select id="c3"><option value="">chọn</option><option value="2">2 nghìn nhân viên giữ</option><option value="3">3 nghìn được trả lại</option><option value="5">5 nghìn chủ nhà đưa ra</option></select></div>
+  <button class="pri" id="ok">Trả lời</button></div>`;
+  A.querySelector("#ok").onclick=()=>{const a=+A.querySelector("#c1").value,b=+A.querySelector("#c2").value,c=A.querySelector("#c3").value;
+    if(a+b!==27)return wrong("Tổng tiền chủ nhà và nhân viên giữ phải đúng bằng 27 nghìn khách đã trả.");
+    if(a!==25||b!==2)return wrong("Phòng thật sự giá bao nhiêu? Nhân viên giấu bao nhiêu?");
+    if(c!=="3")return wrong(c==="2"?"Đó chính là cái bẫy: 2 nghìn đã nằm sẵn trong 27 rồi.":"Chưa đúng. 3 người đang cầm bao nhiêu tiền được trả lại?");
+    win("27 = 25 + 2, và 27 + 3 = 30. Không mất đồng nào!")};
+};
+
 const MUSIC=(()=>{
   let ac=null,out=null,timer=null,step=0,nt=0,on=false;
   const E=60/92/2; // nốt móc đơn, 124 bpm: nhạc vườn ma quái vui nhộn (tự sáng tác)
