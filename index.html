@@ -292,6 +292,9 @@ const LEVELS = [
    Mỗi người chơi: tên + mã PIN 4 số, thành tích (sao, màn đã giải) lưu riêng theo tài khoản trên máy này.
    Trạng thái "đã chịu thua" KHÔNG lưu vào tài khoản (chỉ giữ trong lượt chơi). */
 const ACC_KEY="a4-tai-khoan-v1";
+/* BẢNG XẾP HẠNG CHUNG: dán URL ứng dụng web Apps Script vào đây (để trống = chỉ xếp hạng trong máy) */
+const RANK_URL="";
+let rankT=null;
 function accLoad(){try{const s=JSON.parse(localStorage.getItem(ACC_KEY));if(s&&s.users)return s}catch(e){}return {users:{},cur:null}}
 let ACC=accLoad();
 function accSave(){try{localStorage.setItem(ACC_KEY,JSON.stringify(ACC))}catch(e){}}
@@ -307,7 +310,7 @@ function fixP(s){s.ve=s.ve||0;s.thuong=s.thuong||{};return s}
 function loadGuest(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stars)return fixP(s)}catch(e){}return fixP({stars:{},open:{}})}
 function load(){const u=curUser();if(u)return fixP({stars:{...(u.stars||{})},open:{...(u.open||{})},ve:u.ve||0,thuong:{...(u.thuong||{})}});return loadGuest()}
 function save(){const u=curUser();
-  if(u){u.stars=P.stars;u.open=P.open;u.ve=P.ve;u.thuong=P.thuong;u.last=Date.now();accSave();return}
+  if(u){u.stars=P.stars;u.open=P.open;u.ve=P.ve;u.thuong=P.thuong;u.last=Date.now();accSave();pushRank();return}
   try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
 let P=load();                 // lưu lâu dài: sao + màn đã mở
 let GIVEN=new Set();          // chỉ trong lượt chơi này, KHÔNG lưu
@@ -487,14 +490,25 @@ function showLogin(msg){
 }
 
 /* ====== BẢNG XẾP HẠNG (người chơi trên máy này) ====== */
+/* BẢNG XẾP HẠNG CHUNG (mọi máy): Google Sheet + Apps Script của chủ game. Để trống RANK_URL thì chỉ xếp hạng trong máy. */
+function pushRank(){const u=curUser();if(!RANK_URL||!u)return;clearTimeout(rankT);
+  rankT=setTimeout(()=>{try{fetch(RANK_URL+"?"+new URLSearchParams({ten:u.ten,sao:sumStars(u.stars),man:Object.keys(u.stars||{}).length,hh:crown(u.stars).trim()})).catch(()=>{})}catch(e){}},1200)}
+function rankRows(list,meName){const tot=LEVELS.filter(l=>l.loai!=="soon").length;
+  return list.length?list.map((x,i)=>`<div class="r1 ${nameKey(x.ten)===meName?"me":""}"><span class="no">${["🥇","🥈","🥉"][i]||i+1}</span><span class="nm"><b>${x.hh?esc(x.hh)+" ":""}${esc(x.ten)}</b><br><span class="muted">${x.n}/${tot} màn đã giải</span></span><span class="stars"><b>${x.s}</b> ★</span></div>`).join(""):'<div class="muted">Chưa có ai. Đăng nhập rồi giải màn để vào bảng xếp hạng.</div>'}
 function showRank(){
-  const me=ACC.cur;
-  const list=Object.entries(ACC.users).map(([k,u])=>({k,ten:u.ten,st:u.stars,s:sumStars(u.stars),n:Object.keys(u.stars||{}).length}))
+  const u=curUser(), me=u?nameKey(u.ten):"";
+  const local=Object.values(ACC.users).map(u=>({ten:u.ten,hh:crown(u.stars).trim(),s:sumStars(u.stars),n:Object.keys(u.stars||{}).length}))
     .sort((a,b)=>b.s-a.s||b.n-a.n||a.ten.localeCompare(b.ten,"vi"));
   parkMusic();app.innerHTML=`<div class="topbar"><button class="ghost" id="back">← Bản đồ</button></div>
-  <h1>Bảng <span class="r">xếp hạng</span></h1><div class="sub">Người chơi trên máy này</div>
-  <div class="rank">${list.length?list.map((x,i)=>`<div class="r1 ${x.k===me?"me":""}"><span class="no">${["🥇","🥈","🥉"][i]||i+1}</span><span class="nm"><b>${crown(x.st)}${esc(x.ten)}</b><br><span class="muted">${x.n}/${LEVELS.filter(l=>l.loai!=="soon").length} màn đã giải</span></span><span class="stars"><b>${x.s}</b> ★</span></div>`).join(""):'<div class="muted">Chưa có tài khoản nào. Đăng nhập để vào bảng xếp hạng.</div>'}</div>`;
+  <h1>Bảng <span class="r">xếp hạng</span></h1><div class="sub" id="rkSub">${RANK_URL?"⏳ Đang tải bảng xếp hạng chung…":"Người chơi trên máy này"}</div>
+  <div class="rank" id="rk">${rankRows(local,me)}</div>`;
   $("#back").onclick=showMap;placeMusic();window.scrollTo(0,0);
+  if(!RANK_URL)return;
+  if(u)pushRank();
+  fetch(RANK_URL).then(r=>r.json()).then(v=>{if(!$("#rk"))return;
+    const list=v.map(x=>({ten:String(x.ten),hh:String(x.hh||""),s:+x.sao||0,n:+x.man||0}));
+    $("#rk").innerHTML=rankRows(list,me);$("#rkSub").textContent="🌏 Tất cả người chơi có tài khoản ("+list.length+" người)";})
+  .catch(()=>{const s=$("#rkSub");if(s)s.textContent="⚠️ Không tải được bảng chung (mất mạng?). Đang hiện người chơi trên máy này."});
 }
 
 function showSummary(k){
