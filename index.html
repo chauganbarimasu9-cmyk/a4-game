@@ -172,9 +172,9 @@ label.row{flex-wrap:nowrap;align-items:flex-start}label.row>span{min-width:0;fle
 /* ====== DỮ LIỆU MÀN (thêm màn = thêm một dòng) ====== */
 const TT_KENH = "https://www.tiktok.com/@nangcaptuduy_";
 const KHU = [
-  {so:1, ten:"Quan sát & Logic cơ bản"},
-  {so:2, ten:"Chiến thuật & Tiền bạc"},
-  {so:3, ten:"Nghịch lý Trùm cuối"}
+  {so:1, cap:"Basic",  mau:"#ffffff", ten:"Quan sát & Logic cơ bản"},
+  {so:2, cap:"Silver", mau:"#c9d1d9", ten:"Chiến thuật & Tiền bạc"},
+  {so:3, cap:"Gold",   mau:"#ffd60a", ten:"Nghịch lý Trùm cuối"}
 ];
 const LEVELS = [
  {id:"1-01",khu:1,ten:"Chạy đua với thời gian",phu:"4 người, 1 chiếc đèn pin, còn 17 phút",view:"543,6K",loai:"bridge",
@@ -438,18 +438,18 @@ function showMap(){
   <div class="sub">99.9% lầm tưởng, 0.1% thấu hiểu. Bạn thuộc nhóm nào?</div>
   <div class="stats"><span><b>${solved}</b> màn đã giải</span><span><b>${GIVEN.size}</b> chịu thua</span><span class="stars"><b>${tot}</b> ★</span></div>
   <div class="stats"><span>🎟 <b>${P.ve}</b> vé gợi ý</span><span>🥇 <b>${golds()}</b> thẻ vàng</span><span class="muted">(${full3()%5}/5 màn 3 sao tới thẻ sau)</span>${diamond()?"<span>💎 <b>Kim cương</b></span>":""}</div>
-  <div class="dq">${DQ.map(d=>`<div class="${passed(d.khu)?"on":"off"}"><b>${passed(d.khu)?d.icon:"🔒"} Huy hiệu ${d.ten}</b> <span class="muted">${passed(d.khu)?`Đã qua Khu ${d.khu}, đã nhận +${VE_KHU} 🎟.`:`Qua hết 9 màn Khu ${d.khu} để nhận huy hiệu + ${VE_KHU} 🎟.`}</span></div>`).join("")}</div>
+  <div class="dq">${DQ.map(d=>`<div class="${passed(d.khu)?"on":"off"}"><b>${passed(d.khu)?d.icon:"🔒"} Huy hiệu ${d.ten}</b> <span class="muted">${passed(d.khu)?`Đã qua khu ${KHU[d.khu-1].cap}, đã nhận +${VE_KHU} 🎟.`:`Qua hết 9 màn khu ${KHU[d.khu-1].cap} để nhận huy hiệu + ${VE_KHU} 🎟.`}</span></div>`).join("")}</div>
   <div class="muted">Giải màn lần đầu +1 🎟, đạt 3 sao +1 🎟. Có vé thì xem gợi ý không bị trừ sao. Mỗi 5 màn 3 sao được 🥇 thẻ vàng, đủ 5 🥇 được 💎 kim cương.</div></div>`;
   for(const z of KHU){
     const lv=zoneLv(z.so); const soon=lv[0].loai==="soon";
-    h+=`<section class="zone z${z.so}"><div class="zbanner">${ZART[z.so]}<div><span class="muted">KHU ${z.so} · ${lv.length} MÀN</span><h2><span class="${z.so===3?"r":""}">${z.ten}</span></h2></div>${soon?'<span class="muted">Sắp mở</span>':""}</div>`;
+    h+=`<section class="zone z${z.so}"><div class="zbanner">${ZART[z.so]}<div><span class="muted">KHU ${z.so} · ${lv.length} MÀN · ${z.ten}</span><h2><span style="color:${z.mau}">${z.cap.toUpperCase()}</span></h2></div>${soon?'<span class="muted">Sắp mở</span>':""}</div>`;
     for(const l of lv){
       const open=isOpen(l), g=GIVEN.has(l.id), s=P.stars[l.id];
       const st=g?"🔒 ☆☆☆":`<span class="stars">${starStr(s||0)}</span>`;
       h+=`<button class="lv ${!open&&!g?"locked":""} ${g?"given":""} ${s?"done":""}" ${open||g?`data-go="${l.id}"`:"disabled"}>
         <span class="code">${lvIcon(l.id)}<small>${l.id}</small></span><span class="t">${esc(l.ten)}<br><span class="v">${g?"Đã chịu thua":s?"Đã giải":"Chưa giải"}</span></span><span class="st">${st}</span></button>`;
     }
-    if(!soon)h+=`<button class="ghost" data-sum="${z.so}">📊 Tổng kết Khu ${z.so}</button>`;
+    if(!soon)h+=`<button class="ghost" data-sum="${z.so}">📊 Tổng kết khu ${z.cap}</button>`;
     h+=`</section>`;
   }
   h+=`<div class="foot"><button class="pri" id="newRun">↻ Chơi lượt mới</button></div>
@@ -529,7 +529,7 @@ function showSummary(k){
   const s=lv.filter(l=>P.stars[l.id]&&!GIVEN.has(l.id)).length, g=lv.filter(l=>GIVEN.has(l.id)).length;
   const tot=lv.reduce((a,l)=>a+(GIVEN.has(l.id)?0:(P.stars[l.id]||0)),0);
   parkMusic();app.innerHTML=`<div class="topbar"><button class="ghost" id="back">← Bản đồ</button></div>
-  <h1>Tổng kết <span class="r">Khu ${k}</span></h1><div class="sub">${KHU[k-1].ten}</div>
+  <h1>Tổng kết <span style="color:${KHU[k-1].mau}">${KHU[k-1].cap.toUpperCase()}</span></h1><div class="sub">Khu ${k} · ${KHU[k-1].ten}</div>
   <div class="res"><div class="stats"><span><b>${s}</b>/${lv.length} màn giải được</span><span><b>${g}</b> màn chịu thua</span><span class="stars"><b>${tot}</b>/${lv.length*3} ★</span></div>
   ${lv.map(l=>`<div class="row" style="justify-content:space-between"><span>${l.id} ${esc(l.ten)}</span><span>${GIVEN.has(l.id)?"🔒 Chịu thua":P.stars[l.id]?`<span class="stars">${starStr(P.stars[l.id])}</span>`:"Chưa chơi"}</span></div>`).join("")}</div>`;
   $("#back").onclick=showMap;placeMusic();
@@ -576,7 +576,7 @@ function win(extra){
   if(s===3&&!(had&2)){P.thuong[lv.id]|=2;P.ve++;rw.push("+1 🎟 vé gợi ý (đạt 3 sao)")}
   if(golds()>g0)rw.push(`🥇 Nhận THẺ VÀNG thứ ${golds()}: đủ ${golds()*5} màn 3 sao!`);
   if(!d0&&diamond())rw.push("💎 Nhận KIM CƯƠNG: đủ 5 thẻ vàng!");
-  {const d=DQ.find(x=>x.khu===lv.khu),kk="khu"+lv.khu;if(d&&passed(lv.khu)&&!P.thuong[kk]){P.thuong[kk]=1;P.ve+=VE_KHU;rw.push(`🏆 QUA KHU ${lv.khu}! Nhận huy hiệu ${d.icon} ${d.ten} và +${VE_KHU} 🎟 vé gợi ý.`)}}
+  {const d=DQ.find(x=>x.khu===lv.khu),kk="khu"+lv.khu;if(d&&passed(lv.khu)&&!P.thuong[kk]){P.thuong[kk]=1;P.ve+=VE_KHU;rw.push(`🏆 QUA KHU ${KHU[lv.khu-1].cap.toUpperCase()}! Nhận huy hiệu ${d.icon} ${d.ten} và +${VE_KHU} 🎟 vé gợi ý.`)}}
   const z=zoneLv(lv.khu), nx=z[z.indexOf(lv)+1];
   if(nx&&nx.loai!=="soon")P.open[nx.id]=true;
   save();
@@ -589,7 +589,7 @@ function win(extra){
   bindNext(lv); $("#again").onclick=()=>openLevel(lv.id);
 }
 function nextBtn(lv){const z=zoneLv(lv.khu),nx=z[z.indexOf(lv)+1];
-  return nx&&nx.loai!=="soon"?`<button class="pri" id="next">Màn tiếp: ${esc(nx.ten)} →</button>`:`<button class="pri" id="next">📊 Tổng kết Khu ${lv.khu}</button>`}
+  return nx&&nx.loai!=="soon"?`<button class="pri" id="next">Màn tiếp: ${esc(nx.ten)} →</button>`:`<button class="pri" id="next">📊 Tổng kết khu ${KHU[lv.khu-1].cap}</button>`}
 function bindNext(lv){const z=zoneLv(lv.khu),nx=z[z.indexOf(lv)+1];
   $("#next").onclick=()=>nx&&nx.loai!=="soon"?openLevel(nx.id):showSummary(lv.khu)}
 
