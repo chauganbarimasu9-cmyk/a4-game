@@ -324,10 +324,10 @@ const starStr=n=>"★".repeat(n)+"☆".repeat(3-n);
 /* ====== PHẦN THƯỞNG ======
    🎟 Vé gợi ý: giải màn lần đầu +1 vé, lần đầu đạt 3 sao +1 vé nữa. Vé tích lũy, lưu theo tài khoản.
    Có vé thì xem gợi ý dùng 1 vé, không bị trừ sao. Chịu thua không được vé.
-   🥇 Thẻ vàng: cả 9 màn của 1 khu đều 3 sao. 💎 Kim cương: đủ thẻ vàng cả 3 khu. */
-const gold=k=>{const z=zoneLv(k).filter(l=>l.loai!=="soon");return z.length>0&&z.every(l=>P.stars[l.id]===3)};
-const golds=()=>KHU.filter(z=>gold(z.so)).length;
-const diamond=()=>golds()===KHU.length;
+   🥇 Thẻ vàng: cứ mỗi 5 màn đạt 3 sao (ở bất kỳ khu nào) được 1 thẻ. 💎 Kim cương: đủ 5 thẻ vàng (25 màn 3 sao). */
+const full3=()=>LEVELS.filter(l=>l.loai!=="soon"&&P.stars[l.id]===3).length;
+const golds=()=>Math.floor(full3()/5);
+const diamond=()=>golds()>=5;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=s=>document.querySelector(s);
 const app=$("#app");
@@ -413,8 +413,8 @@ function showMap(){
   <h1>Nâng cấp <span class="r">tư duy</span></h1>
   <div class="sub">99.9% lầm tưởng, 0.1% thấu hiểu. Bạn thuộc nhóm nào?</div>
   <div class="stats"><span><b>${solved}</b> màn đã giải</span><span><b>${GIVEN.size}</b> chịu thua</span><span class="stars"><b>${tot}</b> ★</span></div>
-  <div class="stats"><span>🎟 <b>${P.ve}</b> vé gợi ý</span><span>🥇 <b>${golds()}</b>/${KHU.length} thẻ vàng</span>${diamond()?"<span>💎 <b>Kim cương</b></span>":""}</div>
-  <div class="muted">Giải màn lần đầu +1 🎟, đạt 3 sao +1 🎟. Có vé thì xem gợi ý không bị trừ sao. Full 3 sao một khu được 🥇, đủ 3 🥇 được 💎.</div></div>`;
+  <div class="stats"><span>🎟 <b>${P.ve}</b> vé gợi ý</span><span>🥇 <b>${golds()}</b> thẻ vàng</span><span class="muted">(${full3()%5}/5 màn 3 sao tới thẻ sau)</span>${diamond()?"<span>💎 <b>Kim cương</b></span>":""}</div>
+  <div class="muted">Giải màn lần đầu +1 🎟, đạt 3 sao +1 🎟. Có vé thì xem gợi ý không bị trừ sao. Mỗi 5 màn 3 sao được 🥇 thẻ vàng, đủ 5 🥇 được 💎 kim cương.</div></div>`;
   for(const z of KHU){
     const lv=zoneLv(z.so); const soon=lv[0].loai==="soon";
     h+=`<section class="zone z${z.so}"><div class="zbanner">${ZART[z.so]}<div><span class="muted">KHU ${z.so} · ${lv.length} MÀN</span><h2><span class="${z.so===3?"r":""}">${z.ten}</span></h2></div>${soon?'<span class="muted">Sắp mở</span>':""}</div>`;
@@ -534,12 +534,12 @@ function calcStars(){let s=3-(cur.hints-cur.free);if(cur.wrong>=2)s--;if(cur.wro
 function win(extra){
   if(cur.won)return; cur.won=true;
   const lv=cur.lv, s=calcStars();
-  const g0=gold(lv.khu), d0=diamond(), had=P.thuong[lv.id]||0, rw=[];
+  const g0=golds(), d0=diamond(), had=P.thuong[lv.id]||0, rw=[];
   P.stars[lv.id]=Math.max(P.stars[lv.id]||0,s);
   if(!(had&1)){P.thuong[lv.id]=(P.thuong[lv.id]||0)|1;P.ve++;rw.push("+1 🎟 vé gợi ý (giải màn lần đầu)")}
   if(s===3&&!(had&2)){P.thuong[lv.id]|=2;P.ve++;rw.push("+1 🎟 vé gợi ý (đạt 3 sao)")}
-  if(!g0&&gold(lv.khu))rw.push(`🥇 Nhận THẺ VÀNG Khu ${lv.khu}: cả khu đều 3 sao!`);
-  if(!d0&&diamond())rw.push("💎 Nhận KIM CƯƠNG: đủ thẻ vàng cả 3 khu!");
+  if(golds()>g0)rw.push(`🥇 Nhận THẺ VÀNG thứ ${golds()}: đủ ${golds()*5} màn 3 sao!`);
+  if(!d0&&diamond())rw.push("💎 Nhận KIM CƯƠNG: đủ 5 thẻ vàng!");
   const z=zoneLv(lv.khu), nx=z[z.indexOf(lv)+1];
   if(nx&&nx.loai!=="soon")P.open[nx.id]=true;
   save();
