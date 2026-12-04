@@ -293,7 +293,7 @@ const LEVELS = [
    Trạng thái "đã chịu thua" KHÔNG lưu vào tài khoản (chỉ giữ trong lượt chơi). */
 const ACC_KEY="a4-tai-khoan-v1";
 /* BẢNG XẾP HẠNG CHUNG: dán URL ứng dụng web Apps Script vào đây (để trống = chỉ xếp hạng trong máy) */
-const RANK_URL="";
+const RANK_URL="https://script.google.com/macros/s/AKfycby9tHugBbILnc7HScilwKgkOH7LBBeXpZ7lxCS58pEuF0vPT2WmtuOphLAk-ocpVNaorA/exec";
 let rankT=null;
 function accLoad(){try{const s=JSON.parse(localStorage.getItem(ACC_KEY));if(s&&s.users)return s}catch(e){}return {users:{},cur:null}}
 let ACC=accLoad();
