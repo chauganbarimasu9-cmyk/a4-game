@@ -562,7 +562,7 @@ function mergeInto(u,d){if(!d)return false;const b=JSON.stringify([u.stars,u.ve,
 function syncNow(){const u=curUser();if(!u||!RANK_URL)return;pullSync(u.ten,u.pin).then(r=>{
   if(r.ok&&r.data){let d;try{d=JSON.parse(r.data)}catch(e){}if(curUser()===u&&mergeInto(u,d)){accSave();P=load();if(!cur)showMap()}}
   pushRank()})}
-function rankRows(list,meName){const an=list.filter(x=>tenCam(x.ten)&&nameKey(x.ten)!==meName).length;list=list.filter(x=>!tenCam(x.ten)||nameKey(x.ten)===meName);const note=an?`<div class="msg info">🙈 Có ${an} bạn đặt tên dễ gây hiểu lầm nên đã bị ẩn khỏi bảng xếp hạng.</div>`:"";const tot=LEVELS.filter(l=>l.loai!=="soon").length;
+function rankRows(list,meName){const an=list.filter(x=>tenCam(x.ten)&&nameKey(x.ten)!==meName).length;list=list.map(x=>tenCam(x.ten)&&nameKey(x.ten)!==meName?{...x,ten:"🙈 Người ẩn danh",an:1}:x);const note=an?`<div class="msg info">🙈 Có ${an} bạn đặt tên dễ gây hiểu lầm nên tên được hiện thành "Người ẩn danh".</div>`:"";const tot=LEVELS.filter(l=>l.loai!=="soon").length;
   return note+(list.length?list.map((x,i)=>`<div class="r1 ${nameKey(x.ten)===meName?"me":""}"><span class="no">${["🥇","🥈","🥉"][i]||i+1}</span><span class="nm"><b>${x.hh?esc(x.hh)+" ":""}${esc(x.ten)}</b><br><span class="muted">${x.n}/${tot} màn đã giải</span></span><span class="stars"><b>${x.s}</b> ★</span></div>`).join(""):'<div class="muted">Chưa có ai. Đăng nhập rồi giải màn để vào bảng xếp hạng.</div>')}
 /* PHÒNG CHAT (lưu trên Google Sheet): phòng chung, nhắn riêng 1-1, nhóm riêng (trưởng nhóm cần từ 6 ★).
    Chỉ tài khoản đã có trên bảng xếp hạng + đúng PIN mới gửi được / vào phòng riêng. */
@@ -583,7 +583,7 @@ function showChat(){
      :`<div class="msg info">Đăng nhập tài khoản để gửi tin, nhắn riêng và vào nhóm.</div>`}
   <div id="chPop"></div>`;
   $("#back").onclick=()=>{clearInterval(chatT);showMap()};placeMusic();window.scrollTo(0,0);
-  const drawRooms=()=>{const R=$("#rooms");if(!R)return;const all=[{phong:"chung",ten:"🌏 Phòng chung"},...CH_DS.nhom.map(x=>({phong:x.phong,ten:"👥 "+x.ten})),...CH_DS.rieng.map(x=>({phong:x.phong,ten:"✉️ "+x.ten}))];
+  const drawRooms=()=>{const R=$("#rooms");if(!R)return;const all=[{phong:"chung",ten:"🌏 Phòng chung"},...CH_DS.nhom.map(x=>({phong:x.phong,ten:"👥 "+x.ten})),...CH_DS.rieng.map(x=>({phong:x.phong,ten:"✉️ "+(tenCam(x.ten)?"🙈 Người ẩn danh":x.ten)}))];
     R.innerHTML=all.map(x=>`<button class="${x.phong===CH.phong?"pri":"ghost"}" data-ph="${esc(x.phong)}">${esc(x.ten)}</button>`).join("");
     R.querySelectorAll("[data-ph]").forEach(b=>b.onclick=()=>{const x=all.find(y=>y.phong===b.dataset.ph);CH={phong:x.phong,ten:x.ten,owner:nameKey(u.ten)};showChat()})};
   if(u){drawRooms();api({nhom:"ds"}).then(r=>{if(r&&r.ok){CH_DS={nhom:r.nhom||[],rieng:r.rieng||[]};drawRooms()}}).catch(()=>{})}
@@ -591,7 +591,7 @@ function showChat(){
   const show=r=>{const L=$("#chList");if(!L)return clearInterval(chatT);
     if(!r||!r.ok||!Array.isArray(r.msgs)){$("#chSub").textContent=esc(CH.ten)+" · ⚠️ "+((r&&r.err)||"Chưa tải được (mất mạng, hoặc Sheet chưa cập nhật mã mới).");return}
     if(r.phong&&r.phong!==CH.phong)CH.phong=r.phong;
-    const ms=r.msgs.filter(x=>x.ten==="📢 HỆ THỐNG"||!tenCam(x.ten)||(u&&nameKey(x.ten)===nameKey(u.ten))),sig=JSON.stringify(ms);$("#chSub").textContent=`${CH.ten} · ${ms.length} tin gần nhất`;
+    const ms=r.msgs.map(x=>x.ten==="📢 HỆ THỐNG"||!tenCam(x.ten)||(u&&nameKey(x.ten)===nameKey(u.ten))?x:{...x,ten:"🙈 Người ẩn danh"}),sig=JSON.stringify(ms);$("#chSub").textContent=`${CH.ten} · ${ms.length} tin gần nhất`;
     {const sy=ms.filter(x=>x.ten.includes("HỆ THỐNG")).pop();let seen=0;try{seen=+localStorage.getItem("a4-sys-seen")||0}catch(e){}
      if(sy&&sy.t>seen){try{localStorage.setItem("a4-sys-seen",sy.t)}catch(e){}if(seen&&/ĐẦU BẢNG/.test(sy.m))phaoBong(2500)}}
     if(sig===last)return;last=sig;const me=u?nameKey(u.ten):"";const atEnd=L.scrollTop+L.clientHeight>=L.scrollHeight-30;
@@ -683,7 +683,7 @@ function showRank(){
   if(u)pushRank();
   fetch(RANK_URL).then(r=>r.json()).then(v=>{if(!$("#rk"))return;
     const list=v.map(x=>({ten:String(x.ten),hh:String(x.hh||""),s:+x.sao||0,n:+x.man||0}));
-    $("#rk").innerHTML=rankRows(list,me);$("#rkSub").textContent="🌏 Tất cả người chơi có tài khoản ("+list.filter(x=>!tenCam(x.ten)||nameKey(x.ten)===me).length+" người)";})
+    $("#rk").innerHTML=rankRows(list,me);$("#rkSub").textContent="🌏 Tất cả người chơi có tài khoản ("+list.length+" người)";})
   .catch(()=>{const s=$("#rkSub");if(s)s.textContent="⚠️ Không tải được bảng chung (mất mạng?). Đang hiện người chơi trên máy này."});
 }
 
