@@ -174,7 +174,8 @@ const TT_KENH = "https://www.tiktok.com/@nangcaptuduy_";
 const KHU = [
   {so:1, cap:"Basic",  mau:"#ffffff", ten:"Quan sát & Logic cơ bản"},
   {so:2, cap:"Silver", mau:"#c9d1d9", ten:"Chiến thuật & Tiền bạc"},
-  {so:3, cap:"Gold",   mau:"#ffd60a", ten:"Nghịch lý Trùm cuối"}
+  {so:3, cap:"Gold",   mau:"#ffd60a", ten:"Nghịch lý Trùm cuối"},
+  {so:4, cap:"Diamond",mau:"#7fdbff", ten:"Câu đố khó nhất"}
 ];
 const LEVELS = [
  {id:"1-01",khu:1,ten:"Chạy đua với thời gian",phu:"4 người, 1 chiếc đèn pin, còn 17 phút",view:"543,6K",loai:"bridge",
@@ -393,6 +394,7 @@ const HERO_SVG=`<svg class="heroart" viewBox="0 0 360 190" role="img" aria-label
 <g transform="translate(212 92)" class="hbulb"><circle r="9" fill="#ffd60a"/><rect x="-4" y="8" width="8" height="5" rx="1" fill="#bbb"/><g stroke="#ffd60a" stroke-width="2" stroke-linecap="round"><line x1="0" y1="-14" x2="0" y2="-18"/><line x1="11" y1="-9" x2="14" y2="-12"/><line x1="-11" y1="-9" x2="-14" y2="-12"/></g></g>
 </svg>`;
 const ZART={
+4:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 14 h36 l10 14 -28 30 -28 -30Z" fill="#7fdbff" stroke="#fff" stroke-width="2"/><path d="M4 28 h56 M22 14 l-6 14 16 30 16 -30 -6 -14" stroke="#1d6f8f" stroke-width="2" fill="none"/></svg>`,
 1:`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="26" cy="26" r="16" fill="#1d2440" stroke="#ffd60a" stroke-width="5"/><path d="M20 20 q4 -5 10 -3" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><line x1="38" y1="38" x2="56" y2="56" stroke="#ffd60a" stroke-width="7" stroke-linecap="round"/><text x="26" y="33" text-anchor="middle" font-size="18" font-weight="800" fill="#ff2d3d" font-family="Oswald,Impact">?</text></svg>`,
 2:`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 46 h32 l-6 10 h-20Z" fill="#c8961e"/><path d="M10 36 h26 l-4 10 h-18Z" fill="#ffd60a"/><circle cx="46" cy="22" r="13" fill="#ffd60a" stroke="#c8961e" stroke-width="3"/><text x="46" y="28" text-anchor="middle" font-size="16" font-weight="800" fill="#8a5a00" font-family="Oswald,Impact">$</text><circle cx="18" cy="18" r="8" fill="#ff2d3d"/><text x="18" y="22" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">%</text></svg>`,
 3:`<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="20" width="28" height="28" rx="6" fill="#f2f2f2" transform="rotate(-12 20 34)"/><g fill="#111" transform="rotate(-12 20 34)"><circle cx="13" cy="27" r="2.6"/><circle cx="20" cy="34" r="2.6"/><circle cx="27" cy="41" r="2.6"/></g><rect x="30" y="10" width="26" height="26" rx="6" fill="#ff2d3d" transform="rotate(14 43 23)"/><g fill="#fff" transform="rotate(14 43 23)"><circle cx="37" cy="17" r="2.4"/><circle cx="49" cy="29" r="2.4"/><circle cx="49" cy="17" r="2.4"/><circle cx="37" cy="29" r="2.4"/></g><path d="M24 56 q8 -8 16 0 q8 8 16 0" stroke="#9aa4ff" stroke-width="3" fill="none"/></svg>`};
@@ -441,8 +443,8 @@ function showMap(){
   <div class="dq">${DQ.map(d=>`<div class="${passed(d.khu)?"on":"off"}"><b>${passed(d.khu)?d.icon:"🔒"} Huy hiệu ${d.ten}</b> <span class="muted">${passed(d.khu)?`Đã qua khu ${KHU[d.khu-1].cap}, đã nhận +${VE_KHU} 🎟.`:`Qua hết 9 màn khu ${KHU[d.khu-1].cap} để nhận huy hiệu + ${VE_KHU} 🎟.`}</span></div>`).join("")}</div>
   <div class="muted">Giải màn lần đầu +1 🎟, đạt 3 sao +1 🎟. Có vé thì xem gợi ý không bị trừ sao. Mỗi 5 màn 3 sao được 🥇 thẻ vàng, đủ 5 🥇 được 💎 kim cương.</div></div>`;
   for(const z of KHU){
-    const lv=zoneLv(z.so); const soon=lv[0].loai==="soon";
-    h+=`<section class="zone z${z.so}"><div class="zbanner">${ZART[z.so]}<div><span class="muted">KHU ${z.so} · ${lv.length} MÀN · ${z.ten}</span><h2><span style="color:${z.mau}">${z.cap.toUpperCase()}</span></h2></div>${soon?'<span class="muted">Sắp mở</span>':""}</div>`;
+    const lv=zoneLv(z.so); const soon=!lv.length||lv[0].loai==="soon";
+    h+=`<section class="zone z${z.so}"><div class="zbanner">${ZART[z.so]}<div><span class="muted">KHU ${z.so} · ${soon?"":lv.length+" MÀN · "}${z.ten}</span><h2><span style="color:${z.mau}">${z.cap.toUpperCase()}</span></h2></div>${soon?'<span class="muted">🔒 Sắp mở</span>':""}</div>`;
     for(const l of lv){
       const open=isOpen(l), g=GIVEN.has(l.id), s=P.stars[l.id];
       const st=g?"🔒 ☆☆☆":`<span class="stars">${starStr(s||0)}</span>`;
