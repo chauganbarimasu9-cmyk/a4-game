@@ -343,6 +343,8 @@ function checkFullHash(){try{const m=/^#full-khu(\d)$/.exec(location.hash);if(!m
 checkFullHash();
 /* Quà chủ game: tài khoản tên "Yến" tự được đủ 3 sao Khu 1 và Khu 2 (một lần) */
 const TANG={"yến":[1,2]};
+/* Tài khoản ADMIN: luôn được xem đáp án (màn thường + vụ án nhóm) */
+const ADMIN=["yến"];
 function giveGift(){const u=curUser();if(!u)return;(TANG[nameKey(u.ten)]||[]).forEach(k=>{if(!(P.thuong||{})["tang"+k]){P.thuong["tang"+k]=1;giveFull(k)}})}
 giveGift();
 window.addEventListener("hashchange",()=>{if(checkFullHash())showMap();else if(!curUser())showLogin()});
@@ -633,9 +635,24 @@ function showChat(){
    Mỗi vụ nhóm có 3 lượt trả lời. Giải đúng: mỗi thành viên +5 ★. Manh mối đã được máy kiểm: đủ hết mới ra đúng 1 đáp án, thiếu 1 manh mối là không chắc được. */
 const HS_NGUOI=["An","Bình","Cường","Dũng"], HS_PHONG=["Bếp","Phòng khách","Vườn","Gác mái"], HS_UONG=["trà","cà phê","nước cam","sữa"];
 const HS=[
- {id:"V1",ten:"Án mạng trong biệt thự",dap:["Dũng","nước cam"],mm:["Người ở Gác mái không uống trà.","Dũng không ở Bếp.","Người ở Gác mái không uống cà phê.","Cường uống sữa.","An uống trà.","Người ở Phòng khách uống sữa.","An không ở Bếp."]},
- {id:"V2",ten:"Cái chết của ông chủ tiệm vàng",dap:["Cường","trà"],mm:["Người ở Vườn không uống trà.","An không uống cà phê.","An không ở Gác mái.","Cường không ở Vườn.","Dũng không ở Gác mái.","Người ở Vườn không uống nước cam.","Người ở Phòng khách uống sữa.","Dũng uống nước cam."]},
- {id:"V3",ten:"Bí ẩn đêm mưa",dap:["An","trà"],mm:["Dũng uống nước cam.","An không uống cà phê.","Cường không uống cà phê.","Người ở Bếp uống cà phê.","Cường không ở Gác mái.","An không uống sữa.","Dũng ở Phòng khách."]}];
+ {id:"V1",ten:"Án mạng trong biệt thự",boi:"🔪 Đêm qua, ông chủ biệt thự được phát hiện đã chết trong thư phòng trên <b>Gác mái</b>.",tt:[[2,0],[0,1],[1,3],[3,2]],vai:["🕵️ Thám tử trưởng|Dựng lại hiện trường: {p} đã ở đâu lúc xảy ra án?", "👮 Cảnh sát khu vực|Lấy lời khai: {p} đã ở đâu?", "🐕 Huấn luyện viên chó nghiệp vụ|Cho chó lần theo dấu chân: {p} đã ở đâu?", "🩺 Bác sĩ pháp y|Xét nghiệm chiếc cốc của {p}: {p} đã uống gì?", "🧹 Quản gia|Dọn bàn và nhớ lại: {p} đã uống gì?", "📸 Phóng viên|Xem lại ảnh đã chụp: {p} đang cầm cốc gì?"],dap:["Dũng","nước cam"],mm:["Người ở Gác mái không uống trà.","Dũng không ở Bếp.","Người ở Gác mái không uống cà phê.","Cường uống sữa.","An uống trà.","Người ở Phòng khách uống sữa.","An không ở Bếp."]},
+ {id:"V2",ten:"Cái chết của ông chủ tiệm vàng",boi:"💰 Sáng nay, ông chủ tiệm vàng được tìm thấy đã chết trong két sắt trên <b>Gác mái</b> của tiệm.",tt:[[1,3],[2,1],[3,0],[0,2]],vai:["🕵️ Thám tử trưởng|Dựng lại hiện trường: {p} đã ở đâu lúc xảy ra án?", "📹 Người trông camera|Tua lại camera: {p} xuất hiện ở đâu?", "👮 Cảnh sát hình sự|Kiểm tra chứng cứ ngoại phạm: {p} đã ở đâu?", "🩺 Bác sĩ pháp y|Xét nghiệm chiếc cốc của {p}: {p} đã uống gì?", "💍 Thợ kim hoàn|Nhớ lại lúc mời nước khách: {p} đã uống gì?", "📰 Phóng viên|Phỏng vấn hàng xóm: {p} đã uống gì?"],dap:["Cường","trà"],mm:["Người ở Vườn không uống trà.","An không uống cà phê.","An không ở Gác mái.","Cường không ở Vườn.","Dũng không ở Gác mái.","Người ở Vườn không uống nước cam.","Người ở Phòng khách uống sữa.","Dũng uống nước cam."]},
+ {id:"V3",ten:"Bí ẩn đêm mưa",boi:"🌧️ Giữa đêm mưa bão, cả xóm mất điện. Sáng ra, ông lão chủ nhà nằm bất động trên <b>Gác mái</b>.",tt:[[3,0],[0,1],[2,3],[1,2]],vai:["🕵️ Thám tử|Dựng lại hiện trường: {p} đã ở đâu lúc xảy ra án?", "🔦 Bảo vệ khu phố|Soi đèn pin tuần tra: {p} đã ở đâu?", "👮 Cảnh sát trực đêm|Lấy lời khai: {p} đã ở đâu?", "🩺 Bác sĩ pháp y|Xét nghiệm chiếc cốc của {p}: {p} đã uống gì?", "🚕 Tài xế taxi|Nhớ lại cuốc xe đêm qua: {p} cầm cốc gì khi lên xe?", "☂️ Hàng xóm|Nhìn qua cửa sổ: {p} đã uống gì?"],dap:["An","trà"],mm:["Dũng uống nước cam.","An không uống cà phê.","Cường không uống cà phê.","Người ở Bếp uống cà phê.","Cường không ở Gác mái.","An không uống sữa.","Dũng ở Phòng khách."]},
+ {id:"V4",ten:"Vụ án trên du thuyền",ng:["Hải","Lan","Minh","Nga"],ph:["Boong tàu","Phòng ăn","Buồng lái","Hầm rượu"],uong:["trà","rượu vang","nước dừa","cà phê"],boi:"🛳️ Du thuyền đang giữa biển đêm. Vị tỷ phú chủ tàu được phát hiện đã chết dưới <b>Hầm rượu</b>.",tt:[[0,0],[2,3],[3,2],[1,1]],vai:["🕵️ Thám tử|Dựng lại hiện trường: {p} đã ở đâu lúc xảy ra án?", "⚓ Thuyền trưởng|Kiểm tra sổ trực ca: {p} đã ở đâu?", "👮 Cảnh sát biển|Lấy lời khai: {p} đã ở đâu?", "🩺 Bác sĩ trên tàu|Xét nghiệm chiếc cốc của {p}: {p} đã uống gì?", "🍽️ Bồi bàn|Nhớ lại các món đã phục vụ: {p} đã uống gì?", "🎻 Nhạc công|Nhìn từ sân khấu xuống: {p} đang cầm cốc gì?"],dap:["Minh","nước dừa"],mm:["Hải uống trà.","Nga ở Phòng ăn.","Minh không uống cà phê.","Hải ở Boong tàu.","Người ở Phòng ăn uống rượu vang.","Người ở Hầm rượu không uống cà phê."]},
+ {id:"V5",ten:"Án mạng ở khách sạn trên núi",ng:["Khoa","Linh","Phúc","Quân"],ph:["Sảnh","Phòng 101","Nhà ăn","Phòng 305"],uong:["trà gừng","sữa nóng","ca cao","cà phê"],boi:"🏔️ Tuyết rơi chặn kín đường xuống núi. Nhà văn nổi tiếng được phát hiện đã chết trong <b>Phòng 305</b>.",tt:[[2,3],[0,2],[1,1],[3,0]],vai:["🕵️ Thám tử|Dựng lại hiện trường: {p} đã ở đâu lúc xảy ra án?", "🛎️ Lễ tân|Tra sổ nhận phòng: {p} đã ở đâu?", "🧹 Nhân viên dọn phòng|Nhớ lại lúc dọn dẹp: {p} đã ở đâu?", "🩺 Bác sĩ pháp y|Xét nghiệm chiếc cốc của {p}: {p} đã uống gì?", "🧑‍🍳 Đầu bếp|Xem lại phiếu gọi đồ: {p} đã uống gì?", "👮 Cảnh sát|Lấy lời khai: {p} đã uống gì?"],dap:["Quân","trà gừng"],mm:["Khoa không uống trà gừng.","Phúc uống sữa nóng.","Người ở Sảnh không uống trà gừng.","Linh uống ca cao.","Người ở Nhà ăn uống cà phê.","Phúc ở Phòng 101."]},
+ {id:"V6",ten:"Bóng ma rạp hát",ng:["Tâm","Uyên","Vy","Xuân"],ph:["Hàng ghế","Hậu trường","Phòng vé","Phòng hóa trang"],uong:["nước suối","trà sữa","nước ngọt","cà phê"],boi:"🎭 Đêm công diễn cuối, đèn sân khấu vụt tắt. Ngôi sao chính được tìm thấy đã chết trong <b>Phòng hóa trang</b>.",tt:[[1,3],[2,1],[3,2],[0,0]],vai:["🕵️ Thám tử|Dựng lại hiện trường: {p} đã ở đâu lúc xảy ra án?", "🎬 Đạo diễn|Nhớ lại sơ đồ buổi diễn: {p} đã ở đâu?", "💡 Kỹ thuật ánh sáng|Rọi đèn khắp rạp: {p} đã ở đâu?", "👮 Cảnh sát|Xét nghiệm chiếc cốc của {p}: {p} đã uống gì?", "🎟️ Người bán vé|Nhớ lại quầy nước: {p} đã mua gì?", "💄 Thợ trang điểm|Nhìn qua gương: {p} đang cầm cốc gì?"],dap:["Vy","nước ngọt"],mm:["Người ở Hậu trường uống cà phê.","Uyên không ở Phòng hóa trang.","Người ở Hàng ghế uống nước suối.","Xuân ở Hàng ghế.","Uyên uống trà sữa.","Vy không uống cà phê."]}];
+HS.forEach(v=>{v.ng=v.ng||HS_NGUOI;v.ph=v.ph||HS_PHONG;v.uong=v.uong||HS_UONG});
+/* VAI: mỗi thành viên tự chọn 1 vai (vai đã có người nhận thì khóa). Vai nào cũng có NHIỆM VỤ RIÊNG (+2 ★, 1 lần trả lời).
+   Nhiệm vụ hỏi về 3 người KHÔNG phải hung thủ: vai 0–2 hỏi người đó ở đâu, vai 3–5 hỏi người đó uống gì (đáp án lấy từ v.tt đã máy kiểm).
+   Việc nhận vai được lưu bằng một tin "🎭 nhận vai … – vụ Vx" trong chat nhóm, nên không cần sửa Google Sheet. */
+const HS_TROLY="🧑‍💼 Trợ lý điều tra|Hỗ trợ thám tử: {p} đã ở đâu?";
+function hsVaiDs(v){return v.vai.concat([HS_TROLY])}
+function hsNv(v,i){const ds=hsVaiDs(v),[ten,mau]=ds[i].split("|"),hung=v.ng.indexOf(v.dap[0]),con=[0,1,2,3].filter(x=>x!==hung),
+  tro=i>=v.vai.length,k=tro?0:i%3,p=con[k],hoi=tro||i<3?"o":"u";
+  return{ten,hoi:mau.split("{p}").join(v.ng[p]),loai:hoi,ds:hoi==="o"?v.ph:v.uong,dap:hoi==="o"?v.ph[v.tt[p][0]]:v.uong[v.tt[p][1]]}}
+function isAdmin(){const u=curUser();return!!u&&ADMIN.includes(nameKey(u.ten))}
+/* thứ tự vụ án riêng của từng nhóm (mọi thành viên thấy giống nhau) */
+function hsThuTu(gid){let h=0;for(const c of String(gid))h=(h*31+c.charCodeAt(0))>>>0;const a=HS.slice();for(let i=a.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function showCoop(g,pz){
   cur=null;clearInterval(chatT);const u=curUser();if(!u)return showLogin();
   parkMusic();app.innerHTML=`<div class="topbar"><button class="ghost" id="back">← Nhóm ${esc(g.ten)}</button></div>
@@ -649,26 +666,58 @@ function showCoop(g,pz){
     let moi=0;for(const v of HS){const k="hs|"+g.id+"|"+v.id;if(st[v.id]&&st[v.id].xong&&!P.bonus[k]){P.bonus[k]=5;moi+=5}}
     if(moi){save();phaoBong(2500);toast(`🧩 Nhóm đã phá án! Bạn nhận +${moi} ★`)}
     if(!pz){B.innerHTML=`<div class="muted">Nhóm có ${n} người: ${r.tv.map(esc).join(", ")}.</div>${n<2?'<div class="msg bad">Nhóm cần ít nhất 2 người mới chơi được. Trưởng nhóm thêm người vào nhé.</div>':""}
-      <div class="cards">${HS.map(v=>{const s=st[v.id]||{sai:0};return`<div class="card"><b>🕵️ Vụ ${v.id}</b><div>${esc(v.ten)}</div><div class="muted">${s.xong?"✅ Đã phá án":s.sai>=3?"🔒 Hết lượt":`Còn ${3-s.sai} lượt trả lời`}</div>${n>=2?`<button data-pz="${v.id}">Mở hồ sơ</button>`:""}</div>`}).join("")}</div>`;
-      B.querySelectorAll("[data-pz]").forEach(b=>b.onclick=()=>showCoop(g,b.dataset.pz));return}
-    const v=HS.find(x=>x.id===pz),s=st[pz]||{sai:0},mine=v.mm.filter((_,j)=>j%n===toi);
-    B.innerHTML=`<div class="de"><div class="sub">🕵️ Vụ ${v.id}: ${esc(v.ten)}</div>
-      <div>🔪 Đêm qua, chủ nhà được phát hiện đã chết trong thư phòng trên <b>Gác mái</b>. Lúc xảy ra án có 4 người trong nhà: ${HS_NGUOI.join(", ")}. Mỗi người ở một phòng khác nhau (${HS_PHONG.join(", ")}) và uống một thứ khác nhau (${HS_UONG.join(", ")}). Cảnh sát xác định <b>hung thủ là người ở Gác mái</b> và đã để quên chiếc cốc tại hiện trường. Tìm <b>hung thủ</b> và thứ trong chiếc cốc đó.</div></div>
+      ${n>=2?'<button class="pri" id="hsRand">🎲 Bốc ngẫu nhiên 1 vụ án</button><div class="msg" id="hsRMsg"></div>':""}
+      <div class="cards">${hsThuTu(g.id).map(v=>{const s=st[v.id]||{sai:0};return`<div class="card"><b>🕵️ Vụ ${v.id}</b><div>${esc(v.ten)}</div><div class="muted">${s.xong?"✅ Đã phá án":s.sai>=3?"🔒 Hết lượt":`Còn ${3-s.sai} lượt trả lời`}</div>${n>=2?`<button data-pz="${v.id}">Mở hồ sơ</button>`:""}</div>`}).join("")}</div>`;
+      B.querySelectorAll("[data-pz]").forEach(b=>b.onclick=()=>showCoop(g,b.dataset.pz));
+      const rb=$("#hsRand");if(rb)rb.onclick=()=>{const con=HS.filter(v=>{const s=st[v.id]||{sai:0};return!s.xong&&s.sai<3});
+        if(!con.length){const m=$("#hsRMsg");m.className="msg ok";m.textContent="🏆 Nhóm đã phá hết 6 vụ án!";return}
+        showCoop(g,con[Math.floor(Math.random()*con.length)].id)};return}
+    const v=HS.find(x=>x.id===pz),s=st[pz]||{sai:0},mine=v.mm.filter((_,j)=>j%n===toi),ds=hsVaiDs(v),me=nameKey(u.ten),lk="a4-vai|"+me+"|"+g.id+"|"+pz;
+    B.innerHTML='<div class="muted">⏳ Đang xem ai đã nhận vai…</div>';
+    api({chat:1,phong:g.phong}).then(c=>{
+    // ai nhận vai nào: tin nhận vai SỚM NHẤT thắng (Trợ lý thì nhiều người cùng nhận được)
+    const nhan={},cua={};for(const x of ((c&&c.msgs)||[])){const m=String(x.m).match(/^🎭 nhận vai (.+?) – vụ (V\d+)$/);if(!m||m[2]!==pz)continue;
+      const i=ds.findIndex(d=>d.split("|")[0]===m[1]),k=nameKey(x.ten);if(i<0||k in cua)continue;if(i<ds.length-1&&nhan[i])continue;nhan[i]=nhan[i]||x.ten;cua[k]=i}
+    let vi=(me in cua)?cua[me]:-1;if(vi<0){const l=localStorage.getItem(lk);if(l!==null&&(+l===ds.length-1||!nhan[+l]))vi=+l}
+    const ten=i=>ds[i].split("|")[0],adm=isAdmin();
+    const head=`<div class="de"><div class="sub">🕵️ Vụ ${v.id}: ${esc(v.ten)}</div>
+      <div>${v.boi} Lúc xảy ra án có 4 người có mặt: ${v.ng.join(", ")}. Mỗi người ở một nơi khác nhau (${v.ph.join(", ")}) và uống một thứ khác nhau (${v.uong.join(", ")}). Cảnh sát xác định <b>hung thủ là người ở ${v.ph[3]}</b> và đã để quên chiếc cốc tại hiện trường.</div>
+      <div class="hint">🎯 Nhiệm vụ chính của cả nhóm: tìm ra <b>hung thủ</b> và thứ trong chiếc cốc đó.</div></div>
+      ${adm?`<details class="de" open><summary>👑 Admin: đáp án vụ ${v.id}</summary><div>Hung thủ: <b>${esc(v.dap[0])}</b>, uống <b>${esc(v.dap[1])}</b>.</div><div class="muted">${v.ng.map((p,i)=>`${esc(p)}: ${esc(v.ph[v.tt[i][0]])}, ${esc(v.uong[v.tt[i][1]])}`).join(" · ")}</div></details>`:""}`;
+    if(vi<0){ // chưa có vai: chọn vai
+      B.innerHTML=head+`<div class="de"><div class="sub">🎭 Chọn vai bạn muốn đóng</div><div class="muted">Mỗi vai có một nhiệm vụ riêng (+2 ★). Vai đã có người nhận sẽ bị khóa.</div>
+        ${ds.map((d,i)=>{const t=ten(i),ai=i<ds.length-1&&nhan[i];return`<button class="${ai?"ghost":""}" data-vai="${i}" ${ai?"disabled":""}>${esc(t)}${ai?` · đã có ${esc(ai)}`:""}</button>`}).join("")}
+        <div class="msg" id="hsVMsg"></div></div><button class="ghost" id="hsList">← Danh sách vụ án</button>`;
+      $("#hsList").onclick=()=>showCoop(g);
+      B.querySelectorAll("[data-vai]").forEach(b=>b.onclick=()=>{const i=+b.dataset.vai,m=$("#hsVMsg");m.className="msg info";m.textContent="⏳ Đang nhận vai…";
+        api({chat:1,phong:g.phong,gui:`🎭 nhận vai ${ten(i)} – vụ ${pz}`}).then(x=>{if(x&&x.ok){localStorage.setItem(lk,i);draw(r)}else{m.className="msg bad";m.textContent="❌ "+((x&&x.err)||"Chưa nhận được vai.")}}).catch(()=>{m.className="msg bad";m.textContent="❌ Mất mạng."})});
+      return}
+    const nv=hsNv(v,vi),nk="nv|"+g.id+"|"+pz,daLam=(P.thuong||{})[nk],dung=P.bonus[nk]>0;
+    const doi=r.tv.map(t=>{const k=nameKey(t);return`<b>${esc(t)}</b> (${k in cua?esc(ten(cua[k])):k===me?esc(ten(vi)):"chưa chọn vai"})`}).join(", ");
+    B.innerHTML=head+`<div class="de"><div class="sub">🎭 Vai của bạn: ${esc(nv.ten)}</div><div class="muted">Đội phá án: ${doi}.</div>
+      <div class="hint">📝 Nhiệm vụ riêng: ${esc(nv.hoi)}</div>
+      ${dung?'<div class="msg ok">✅ Hoàn thành nhiệm vụ riêng! +2 ★</div>':daLam?'<div class="msg bad">❌ Nhiệm vụ riêng chưa đúng (chỉ được trả lời 1 lần).</div>':
+      `<div class="row"><select id="nvA"><option value="">chọn</option>${nv.ds.map(x=>`<option>${esc(x)}</option>`).join("")}</select><button id="nvOk">Nộp nhiệm vụ</button></div>`}
+      ${adm?`<div class="muted">👑 Đáp án nhiệm vụ: <b>${esc(nv.dap)}</b></div>`:""}</div>
       <div class="de"><div class="sub">🔑 Manh mối CỦA BẠN (${mine.length}/${v.mm.length})</div>${mine.map(m=>`<div class="hint">${esc(m)}</div>`).join("")}
       <div class="muted">${v.mm.length-mine.length} manh mối còn lại nằm ở ${n-1} bạn khác trong nhóm. Gửi manh mối của bạn vào chat nhóm nhé!</div>
       <button class="ghost" id="hsShare">📤 Gửi manh mối của tôi vào chat nhóm</button><div class="msg" id="hsMsg"></div></div>
       <div class="de"><div class="sub">⚖️ Chốt đáp án của nhóm ${s.xong?"":`(còn ${3-s.sai} lượt)`}</div>
       ${s.xong?`<div class="msg ok">✅ Nhóm đã phá án: hung thủ là <b>${esc(v.dap[0])}</b>, đã uống <b>${esc(v.dap[1])}</b>.</div>`:s.sai>=3?'<div class="msg bad">🔒 Nhóm đã hết lượt cho vụ này.</div>':
-      `<div class="row"><label for="hsA">Hung thủ</label><select id="hsA"><option value="">chọn</option>${HS_NGUOI.map(x=>`<option>${x}</option>`).join("")}</select></div>
-       <div class="row"><label for="hsB">Trong cốc là</label><select id="hsB"><option value="">chọn</option>${HS_UONG.map(x=>`<option>${x}</option>`).join("")}</select></div>
+      `<div class="row"><label for="hsA">Hung thủ</label><select id="hsA"><option value="">chọn</option>${v.ng.map(x=>`<option>${x}</option>`).join("")}</select></div>
+       <div class="row"><label for="hsB">Trong cốc là</label><select id="hsB"><option value="">chọn</option>${v.uong.map(x=>`<option>${x}</option>`).join("")}</select></div>
        <button class="pri" id="hsOk">Chốt đáp án cho cả nhóm</button>`}</div>
       <button class="ghost" id="hsList">← Danh sách vụ án</button>`;
+    const vo=$("#nvOk");if(vo)vo.onclick=()=>{const a=$("#nvA").value;if(!a)return;P.thuong=P.thuong||{};P.thuong[nk]=1;
+      if(a===nv.dap){P.bonus[nk]=2;phaoBong(1500);toast("🎭 Hoàn thành nhiệm vụ riêng! +2 ★")}else toast("❌ Chưa đúng, nhiệm vụ riêng đã khóa.");save();draw(r)};
+    const vai=nv.ten;
     $("#hsList").onclick=()=>showCoop(g);
     $("#hsShare").onclick=()=>{const m=$("#hsMsg");m.className="msg info";m.textContent="⏳ Đang gửi…";
-      api({chat:1,phong:g.phong,gui:("🔑 Manh mối vụ "+v.id+": "+mine.join(" ")).slice(0,200)}).then(r=>{m.className="msg "+(r&&r.ok?"ok":"bad");m.textContent=r&&r.ok?"✅ Đã gửi vào chat nhóm.":"❌ "+((r&&r.err)||"Chưa gửi được.")}).catch(()=>{m.className="msg bad";m.textContent="❌ Mất mạng."})};
+      api({chat:1,phong:g.phong,gui:("🔑 ["+vai+"] Manh mối vụ "+v.id+": "+mine.join(" ")).slice(0,200)}).then(r=>{m.className="msg "+(r&&r.ok?"ok":"bad");m.textContent=r&&r.ok?"✅ Đã gửi vào chat nhóm.":"❌ "+((r&&r.err)||"Chưa gửi được.")}).catch(()=>{m.className="msg bad";m.textContent="❌ Mất mạng."})};
     const ok=$("#hsOk");if(ok)ok.onclick=()=>{const A=$("#hsA").value,Bv=$("#hsB").value;if(!A||!Bv)return;
       const dung=A===v.dap[0]&&Bv===v.dap[1];ok.disabled=true;
       api({hs:"ghi",id:g.id,pz:v.id,dung:dung?"1":"0"}).then(r=>{if(r&&r.ok&&!dung)toast("❌ Chưa đúng! Nhóm bị trừ 1 lượt.");draw(r)}).catch(()=>{ok.disabled=false;toast("❌ Mất mạng, chưa chốt được.")})};
+    }).catch(()=>{B.innerHTML='<div class="msg bad">⚠️ Mất mạng, chưa tải được hồ sơ.</div>'});
   };
   api({hs:"xem",id:g.id}).then(draw).catch(()=>draw(null));
 }
@@ -716,7 +765,7 @@ function openLevel(id){
   parkMusic();app.innerHTML=`<div class="topbar"><button class="ghost" id="back">← Bản đồ</button><span class="muted">${lv.id===luckyId()?"🍀 ":""}Màn ${lv.id} · <span class="stars">${GIVEN.has(lv.id)?"☆☆☆":starStr(P.stars[lv.id]||0)}</span></span></div>
   <div><h1>${esc(lv.ten)}</h1><div class="sub">${esc(lv.phu)}</div></div>
   <div class="de"><div>${esc(lv.de)}</div></div>
-  <div id="body"></div>`;
+  <div id="body"></div>${isAdmin()?`<details class="de"><summary>👑 Admin: xem đáp án</summary><div>${esc(lv.loiGiai)}</div></details>`:""}`;
   $("#back").onclick=showMap;placeMusic();
   if(GIVEN.has(id)) renderGiven(); else renderPlay();
   promoTop();
