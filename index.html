@@ -324,6 +324,10 @@ function pendingFull(){try{const k=+localStorage.getItem("a4-cho-full");if(k&&cu
 function checkFullHash(){try{const m=/^#full-khu(\d)$/.exec(location.hash);if(!m)return false;history.replaceState(null,"",location.pathname+location.search);
   localStorage.setItem("a4-cho-full",m[1]);return pendingFull()}catch(e){return false}}
 checkFullHash();
+/* Quà chủ game: tài khoản tên "Yến" tự được đủ 3 sao Khu 1 (một lần) */
+const TANG={"yến":[1]};
+function giveGift(){const u=curUser();if(!u)return;(TANG[nameKey(u.ten)]||[]).forEach(k=>{if(!(P.thuong||{})["tang"+k]){P.thuong["tang"+k]=1;giveFull(k)}})}
+giveGift();
 window.addEventListener("hashchange",()=>{if(checkFullHash())showMap();else if(!curUser())showLogin()});
 function choFull(){try{return +localStorage.getItem("a4-cho-full")||0}catch(e){return 0}}
 
@@ -493,7 +497,7 @@ function showLogin(msg){
       const mv=$("#lm");
       if(mv&&mv.checked){u.stars={...g.stars};u.open={...g.open};u.ve=g.ve||0;u.thuong={...(g.thuong||{})};try{localStorage.removeItem(KEY)}catch(e){}}
     }
-    u.last=Date.now();ACC.cur=k;accSave();P=load();GIVEN=new Set();pendingFull();showMap();
+    u.last=Date.now();ACC.cur=k;accSave();P=load();GIVEN=new Set();pendingFull();giveGift();showMap();
   };
   window.scrollTo(0,0);
 }
