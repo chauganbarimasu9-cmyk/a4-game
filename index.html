@@ -315,8 +315,17 @@ function save(){const u=curUser();
 let P=load();                 // lưu lâu dài: sao + màn đã mở
 let GIVEN=new Set();          // chỉ trong lượt chơi này, KHÔNG lưu
 let cur=null;                 // màn đang chơi: {lv, wrong, hints, won}
-/* Link đặc biệt …#full-khu1 : cho tài khoản đang đăng nhập (hoặc khách) đủ 3 sao mọi màn Khu 1 */
-try{const m=/^#full-khu(\d)$/.exec(location.hash);if(m){const k=+m[1];LEVELS.filter(l=>l.khu===k).forEach(l=>{P.stars[l.id]=3;P.open[l.id]=1});P.thuong=P.thuong||{};if(!P.thuong["khu"+k]){P.thuong["khu"+k]=1;P.ve=(P.ve||0)+3}save();history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
+/* Link đặc biệt …#full-khu1 : cho tài khoản đang đăng nhập đủ 3 sao mọi màn Khu 1 (+3 vé + huy hiệu khu).
+   Chưa đăng nhập thì ghi nhớ, đăng nhập xong mới cộng. Chạy cả khi trang đang mở sẵn (đổi hash). */
+let FULL_MSG="";
+function giveFull(k){LEVELS.filter(l=>l.khu===k).forEach(l=>{P.stars[l.id]=3;P.open[l.id]=1});P.thuong=P.thuong||{};if(!P.thuong["khu"+k]){P.thuong["khu"+k]=1;P.ve=(P.ve||0)+3}save();
+  const u=curUser();FULL_MSG=`✅ Đã cộng đủ 3 sao cả Khu ${k} cho ${u?"tài khoản "+u.ten:"người chơi khách"}.`}
+function pendingFull(){try{const k=+localStorage.getItem("a4-cho-full");if(k&&curUser()){localStorage.removeItem("a4-cho-full");giveFull(k);return true}}catch(e){}return false}
+function checkFullHash(){try{const m=/^#full-khu(\d)$/.exec(location.hash);if(!m)return false;history.replaceState(null,"",location.pathname+location.search);
+  localStorage.setItem("a4-cho-full",m[1]);return pendingFull()}catch(e){return false}}
+checkFullHash();
+window.addEventListener("hashchange",()=>{if(checkFullHash())showMap();else if(!curUser())showLogin()});
+function choFull(){try{return +localStorage.getItem("a4-cho-full")||0}catch(e){return 0}}
 
 const lvOf=id=>LEVELS.find(l=>l.id===id);
 const zoneLv=k=>LEVELS.filter(l=>l.khu===k);
@@ -415,11 +424,11 @@ const lvIcon=id=>`<svg class="ic" viewBox="0 0 48 48" aria-hidden="true">${IC[id
 
 /* ====== BẢN ĐỒ ====== */
 function showMap(){
-  cur=null;
+  cur=null;setTimeout(()=>{FULL_MSG=""},0);
   const k1=zoneLv(1);
   const solved=Object.keys(P.stars).length, tot=Object.values(P.stars).reduce((a,b)=>a+b,0);
   const u=curUser();
-  let h=`<div class="who"><span class="nm">👤 ${u?`<b>${crown(P.stars)}${esc(u.ten)}</b>`:'Khách <span class="muted">(chưa lưu tên)</span>'}</span><button class="ghost" id="rankBtn">🏆 Xếp hạng</button><button class="ghost" id="acctBtn">${u?"Đổi người chơi":"Đăng nhập"}</button></div>
+  let h=`${FULL_MSG?`<div class="msg info">${esc(FULL_MSG)}</div>`:""}<div class="who"><span class="nm">👤 ${u?`<b>${crown(P.stars)}${esc(u.ten)}</b>`:'Khách <span class="muted">(chưa lưu tên)</span>'}</span><button class="ghost" id="rankBtn">🏆 Xếp hạng</button><button class="ghost" id="acctBtn">${u?"Đổi người chơi":"Đăng nhập"}</button></div>
   <div class="hero">${HERO_SVG}<span class="muted">DỰ ÁN A4 · @nangcaptuduy_</span>
   <h1>Nâng cấp <span class="r">tư duy</span></h1>
   <div class="sub">99.9% lầm tưởng, 0.1% thấu hiểu. Bạn thuộc nhóm nào?</div>
@@ -456,7 +465,7 @@ function showLogin(msg){
   const list=Object.values(ACC.users).sort((a,b)=>(b.last||0)-(a.last||0));
   const g=loadGuest(), gN=Object.keys(g.stars).length;
   parkMusic();app.innerHTML=`<div class="hero"><span class="muted">DỰ ÁN A4 · @nangcaptuduy_</span>
-  <h1>Nâng cấp <span class="r">tư duy</span></h1><div class="sub">Đăng nhập để lưu thành tích của bạn</div></div>
+  <h1>Nâng cấp <span class="r">tư duy</span></h1><div class="sub">Đăng nhập để lưu thành tích của bạn</div>${choFull()?`<div class="msg info">🎁 Đăng nhập tài khoản để nhận đủ 3 sao cả Khu ${choFull()}.</div>`:""}</div>
   <form class="de login" id="lf" novalidate>
     <label for="ln">Tên người chơi</label><input id="ln" maxlength="20" autocomplete="nickname" placeholder="Ví dụ: Yến" value="">
     <label for="lp">Mã PIN 4 số</label><input id="lp" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
@@ -484,7 +493,7 @@ function showLogin(msg){
       const mv=$("#lm");
       if(mv&&mv.checked){u.stars={...g.stars};u.open={...g.open};u.ve=g.ve||0;u.thuong={...(g.thuong||{})};try{localStorage.removeItem(KEY)}catch(e){}}
     }
-    u.last=Date.now();ACC.cur=k;accSave();P=load();GIVEN=new Set();showMap();
+    u.last=Date.now();ACC.cur=k;accSave();P=load();GIVEN=new Set();pendingFull();showMap();
   };
   window.scrollTo(0,0);
 }
