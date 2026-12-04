@@ -555,7 +555,7 @@ function renderPlay(){
   GAMES[lv.loai]($("#area"));
 }
 function say(t,c="info"){const m=$("#msg");if(m){m.className="msg "+c;m.textContent=t}}
-function wrong(t){cur.wrong++;say(t,"bad")}
+function wrong(t){cur.wrong++;say(t,"bad");const m=$("#msg");if(m){const r=m.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)m.scrollIntoView({behavior:"smooth",block:"center"})}}
 function hintLabel(){return P.ve>0?`💡 Gợi ý (dùng 1 🎟 · còn ${P.ve} vé)`:"💡 Gợi ý (−1 sao)"}
 function useHint(){
   const g=cur.lv.goiY; if(cur.hints>=g.length)return;
@@ -674,7 +674,7 @@ GAMES.switch=(A)=>{
   function reset(){on=[0,0,0];heat=[0,0,0];entered=false;perm=shuffle([0,1,2]);log=[];touched=[0,0,0];draw()}
   function draw(){
     A.innerHTML=`${roomSVG(entered?[0,1,2].map(p=>seen(p)):null)}
-    <div class="de"><div class="sub">💡 Gợi ý miễn phí: vào phòng rồi bạn ĐƯỢC CHẠM vào bóng đèn (bấm ✋ Sờ bóng) để biết bóng nóng hay nguội.</div></div>
+    <div class="de"><div class="sub">💡 Gợi ý: được sờ bóng đèn.</div></div>
     <div class="sub">📍 ${entered?"Bạn đang ở TRONG PHÒNG. Không ra ngoài bật công tắc được nữa.":"Bạn đang ở NGOÀI CỬA. Đèn: "+on.map((v,i)=>`công tắc ${i+1} ${v?"BẬT":"TẮT"}`).join(", ")+"."}</div>
     <div class="muted">Bên ngoài cửa phòng: chạm vào công tắc để bật/tắt.</div>
     <div class="plates">${[0,1,2].map(i=>`<button class="plate" data-i="${i}" aria-label="Công tắc ${i+1}" ${entered?"disabled":""}><svg viewBox="0 0 40 56" width="44" height="62" aria-hidden="true"><rect x="2" y="2" width="36" height="52" rx="5" fill="${on[i]?"#ffd60a":"#f2f2f2"}" stroke="#000" stroke-width="2.5"/><rect x="13" y="13" width="14" height="30" rx="3" fill="#fff" stroke="#000" stroke-width="2"/><rect x="15" y="${on[i]?15:29}" width="10" height="12" rx="2" fill="#000"/></svg><b>${i+1}</b><span class="muted">${on[i]?"BẬT":"TẮT"}</span></button>`).join("")}</div>
@@ -735,8 +735,8 @@ GAMES.boxes=(A)=>{
     if(ans.some(x=>!x)||new Set(ans).size<3)return say("Mỗi hộp một nhãn khác nhau nhé.","info");
     const fits=t=>labels.every((L,p)=>t[L]===ans[p]);
     if(!truth){
-      wrong("Hộp bạn mở có thể là hộp một món hoặc hộp trộn, nên miếng lấy ra chưa đủ để chắc chắn. Thử mở hộp khác.");
-      return reset();
+      const o=labels[opened];
+      return wrong(`Chưa chắc chắn được! Hộp ${opened+1} dán nhãn "${NAME[o]}" mà lấy ra ${NAME[shown]}, nên nó có thể là hộp ${NAME[shown]} HOẶC hộp Gà + Bò. Bạn đang đoán mò. Bấm "↻ Làm lại" và thử mở hộp khác.`);
     }
     if(fits(truth))win(); else wrong("Chưa đúng. Nhớ là nhãn cũ của hộp nào cũng sai.");
   }
