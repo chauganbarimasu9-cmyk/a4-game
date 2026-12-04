@@ -563,33 +563,67 @@ function syncNow(){const u=curUser();if(!u||!RANK_URL)return;pullSync(u.ten,u.pi
   pushRank()})}
 function rankRows(list,meName){list=list.filter(x=>!tenCam(x.ten));const tot=LEVELS.filter(l=>l.loai!=="soon").length;
   return list.length?list.map((x,i)=>`<div class="r1 ${nameKey(x.ten)===meName?"me":""}"><span class="no">${["🥇","🥈","🥉"][i]||i+1}</span><span class="nm"><b>${x.hh?esc(x.hh)+" ":""}${esc(x.ten)}</b><br><span class="muted">${x.n}/${tot} màn đã giải</span></span><span class="stars"><b>${x.s}</b> ★</span></div>`).join(""):'<div class="muted">Chưa có ai. Đăng nhập rồi giải màn để vào bảng xếp hạng.</div>'}
-/* PHÒNG CHAT CHUNG (lưu trên Google Sheet, tab "Chat"). Chỉ tài khoản đã có trên bảng xếp hạng + đúng PIN mới gửi được. */
-let chatT=null;
+/* PHÒNG CHAT (lưu trên Google Sheet): phòng chung, nhắn riêng 1-1, nhóm riêng (trưởng nhóm cần từ 6 ★).
+   Chỉ tài khoản đã có trên bảng xếp hạng + đúng PIN mới gửi được / vào phòng riêng. */
+let chatT=null, CH={phong:"chung",ten:"🌏 Phòng chung"}, CH_DS={nhom:[],rieng:[]};
+function api(q){const u=curUser();if(u)q={...q,ten:u.ten,pin:u.pin};return fetch(RANK_URL+"?"+new URLSearchParams(q)).then(r=>r.json())}
 function showChat(){
   cur=null;clearInterval(chatT);const u=curUser();
+  if(CH.owner!==(u?nameKey(u.ten):"")){CH={phong:"chung",ten:"🌏 Phòng chung",owner:u?nameKey(u.ten):""};CH_DS={nhom:[],rieng:[]}}
+  const g=CH.phong.startsWith("g:")?CH_DS.nhom.find(x=>x.phong===CH.phong):null;
   parkMusic();app.innerHTML=`<div class="topbar"><button class="ghost" id="back">← Bản đồ</button></div>
-  <h1>Phòng <span class="r">chat</span></h1><div class="sub" id="chSub">⏳ Đang tải tin nhắn…</div>
+  <h1>Phòng <span class="r">chat</span></h1>
+  ${u?`<div class="plist" id="rooms"></div><div class="row"><button class="ghost" id="dmBtn">✉️ Nhắn riêng</button><button class="ghost" id="grBtn">👥 Tạo nhóm</button></div>`:""}
+  <div class="sub" id="chSub">${esc(CH.ten)} · ⏳ đang tải…</div>
+  ${g?`<div class="muted">Thành viên: ${g.tv.map(esc).join(", ")} · Trưởng nhóm: ${esc(g.truong)}</div><div class="row">${g.laTruong?'<button class="ghost" id="gAdd">➕ Thêm người</button>':""}<button class="ghost" id="gOut">🚪 Rời nhóm</button></div>`:""}
   <div class="chat" id="chList"></div>
-  ${u?`<form class="row" id="chF"><input id="chIn" maxlength="200" placeholder="Nhắn với mọi người…" autocomplete="off" style="flex:1;min-width:0;min-height:46px;box-sizing:border-box"><button class="pri" type="submit">Gửi</button></form><div class="msg info" id="chMsg">Bạn đang chat với tên <b>${esc(u.ten)}</b>. Tin nhắn ai cũng thấy, lịch sự nhé.</div>`
-     :`<div class="msg info">Đăng nhập tài khoản để gửi tin nhắn.</div>`}`;
+  ${u?`<form class="row" id="chF"><input id="chIn" maxlength="200" placeholder="${CH.phong==="chung"?"Nhắn với mọi người…":"Nhắn tin…"}" autocomplete="off" style="flex:1;min-width:0;min-height:46px;box-sizing:border-box"><button class="pri" type="submit">Gửi</button></form>
+    <div class="msg info" id="chMsg">Bạn đang chat với tên <b>${esc(u.ten)}</b>. ${CH.phong==="chung"?"Tin nhắn ai cũng thấy, lịch sự nhé.":"Tin nhắn riêng và nhóm được lưu trên máy chủ của game (Google Sheet của chủ game)."}</div>`
+     :`<div class="msg info">Đăng nhập tài khoản để gửi tin, nhắn riêng và vào nhóm.</div>`}
+  <div id="chPop"></div>`;
   $("#back").onclick=()=>{clearInterval(chatT);showMap()};placeMusic();window.scrollTo(0,0);
+  const drawRooms=()=>{const R=$("#rooms");if(!R)return;const all=[{phong:"chung",ten:"🌏 Phòng chung"},...CH_DS.nhom.map(x=>({phong:x.phong,ten:"👥 "+x.ten})),...CH_DS.rieng.map(x=>({phong:x.phong,ten:"✉️ "+x.ten}))];
+    R.innerHTML=all.map(x=>`<button class="${x.phong===CH.phong?"pri":"ghost"}" data-ph="${esc(x.phong)}">${esc(x.ten)}</button>`).join("");
+    R.querySelectorAll("[data-ph]").forEach(b=>b.onclick=()=>{const x=all.find(y=>y.phong===b.dataset.ph);CH={phong:x.phong,ten:x.ten,owner:nameKey(u.ten)};showChat()})};
+  if(u){drawRooms();api({nhom:"ds"}).then(r=>{if(r&&r.ok){CH_DS={nhom:r.nhom||[],rieng:r.rieng||[]};drawRooms()}}).catch(()=>{})}
   let last="";
   const show=r=>{const L=$("#chList");if(!L)return clearInterval(chatT);
-    if(!r||!r.ok||!Array.isArray(r.msgs)){$("#chSub").textContent="⚠️ Chưa tải được phòng chat (mất mạng, hoặc Sheet chưa cập nhật mã chat).";return}
-    const ms=r.msgs.filter(x=>x.ten==="📢 HỆ THỐNG"||!tenCam(x.ten)),sig=JSON.stringify(ms);$("#chSub").textContent=`🌏 Phòng chat chung · ${ms.length} tin gần nhất`;
+    if(!r||!r.ok||!Array.isArray(r.msgs)){$("#chSub").textContent=esc(CH.ten)+" · ⚠️ "+((r&&r.err)||"Chưa tải được (mất mạng, hoặc Sheet chưa cập nhật mã mới).");return}
+    if(r.phong&&r.phong!==CH.phong)CH.phong=r.phong;
+    const ms=r.msgs.filter(x=>x.ten==="📢 HỆ THỐNG"||!tenCam(x.ten)),sig=JSON.stringify(ms);$("#chSub").textContent=`${CH.ten} · ${ms.length} tin gần nhất`;
     {const sy=ms.filter(x=>x.ten.includes("HỆ THỐNG")).pop();let seen=0;try{seen=+localStorage.getItem("a4-sys-seen")||0}catch(e){}
-     if(sy&&sy.t>seen){try{localStorage.setItem("a4-sys-seen",sy.t)}catch(e){}if(seen)phaoBong(2500)}}
+     if(sy&&sy.t>seen){try{localStorage.setItem("a4-sys-seen",sy.t)}catch(e){}if(seen&&/ĐẦU BẢNG/.test(sy.m))phaoBong(2500)}}
     if(sig===last)return;last=sig;const me=u?nameKey(u.ten):"";const atEnd=L.scrollTop+L.clientHeight>=L.scrollHeight-30;
     L.innerHTML=ms.length?ms.map(x=>{const d=new Date(x.t);return`<div class="cm ${x.ten.includes("HỆ THỐNG")?"sys":nameKey(x.ten)===me?"me":""}"><b>${esc(x.ten)}</b> <span class="muted">${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")} ${d.getDate()}/${d.getMonth()+1}</span><div>${esc(x.m)}</div></div>`}).join(""):'<div class="muted">Chưa có tin nào. Hãy là người mở lời!</div>';
     if(atEnd||!L.dataset.d){L.scrollTop=L.scrollHeight;L.dataset.d=1}};
-  const load=()=>fetch(RANK_URL+"?chat=1").then(r=>r.json()).then(show).catch(()=>show(null));
+  const q=()=>CH.voi?{chat:1,voi:CH.voi}:{chat:1,phong:CH.phong};
+  const load=()=>(CH.phong==="chung"&&!u?fetch(RANK_URL+"?chat=1").then(r=>r.json()):api(q())).then(r=>{if(r&&r.ok&&CH.voi){delete CH.voi}show(r)}).catch(()=>show(null));
   load();chatT=setInterval(()=>{if(!$("#chList"))return clearInterval(chatT);if(!document.hidden)load()},8000);
-  if(u)$("#chF").onsubmit=e=>{e.preventDefault();const i=$("#chIn"),m=i.value.trim();if(!m)return;
+  if(!u)return;
+  $("#chF").onsubmit=e=>{e.preventDefault();const i=$("#chIn"),m=i.value.trim();if(!m)return;
     const cm=$("#chMsg");cm.className="msg info";cm.textContent="⏳ Đang gửi…";i.disabled=true;
-    fetch(RANK_URL+"?"+new URLSearchParams({chat:1,gui:m,ten:u.ten,pin:u.pin})).then(r=>r.json()).then(r=>{i.disabled=false;
-      if(r&&r.ok){i.value="";cm.textContent="✅ Đã gửi.";show(r);const L=$("#chList");L.scrollTop=L.scrollHeight}
+    api({...q(),gui:m}).then(r=>{i.disabled=false;
+      if(r&&r.ok){if(CH.voi)delete CH.voi;i.value="";cm.textContent="✅ Đã gửi.";show(r);const L=$("#chList");L.scrollTop=L.scrollHeight}
       else{cm.className="msg bad";cm.textContent="❌ "+((r&&r.err)||"Chưa gửi được.")}i.focus()})
     .catch(()=>{i.disabled=false;cm.className="msg bad";cm.textContent="❌ Mất mạng, chưa gửi được."})};
+  // chọn người chơi từ bảng xếp hạng
+  const pick=(title,multi,done)=>{const P2=$("#chPop");P2.innerHTML=`<div class="de"><div class="sub">${title}</div><div class="muted">⏳ Đang tải người chơi…</div></div>`;P2.scrollIntoView({behavior:"smooth"});
+    fetch(RANK_URL).then(r=>r.json()).then(v=>{const L=(v||[]).map(x=>String(x.ten)).filter(n=>!tenCam(n)&&nameKey(n)!==nameKey(u.ten));
+      P2.innerHTML=`<div class="de"><div class="sub">${title}</div>${multi?`<input id="gName" maxlength="30" placeholder="Tên nhóm" style="min-height:44px">`:""}
+        <div class="plist">${L.length?L.map(n=>multi?`<label class="row" style="font-weight:400"><input type="checkbox" value="${esc(n)}" style="width:auto;min-height:0"> ${esc(n)}</label>`:`<button class="ghost" data-n="${esc(n)}">👤 ${esc(n)}</button>`).join(""):'<span class="muted">Chưa có người chơi nào khác.</span>'}</div>
+        <div class="row">${multi?'<button class="pri" id="gOk">Tạo nhóm</button>':""}<button class="ghost" id="pX">Đóng</button></div><div class="msg" id="pMsg"></div></div>`;
+      $("#pX").onclick=()=>P2.innerHTML="";
+      P2.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>done(b.dataset.n));
+      if(multi)$("#gOk").onclick=()=>done([...P2.querySelectorAll("input[type=checkbox]:checked")].map(x=>x.value),$("#gName").value.trim())})
+    .catch(()=>{P2.innerHTML='<div class="msg bad">Mất mạng, chưa tải được danh sách.</div>'})};
+  $("#dmBtn").onclick=()=>pick("✉️ Chọn người để nhắn riêng",false,n=>{CH={phong:"",ten:"✉️ "+n,voi:n,owner:nameKey(u.ten)};showChat()});
+  $("#grBtn").onclick=()=>{if(allStars(P)<6){const cm=$("#chMsg");cm.className="msg bad";cm.textContent=`❌ Cần từ 6 ★ trở lên mới được tạo nhóm. Bạn đang có ${allStars(P)} ★.`;return}
+    pick("👥 Tạo nhóm: đặt tên và chọn thành viên",true,(tv,tn)=>{const pm=$("#pMsg");if(!tv.length){pm.className="msg bad";pm.textContent="Chọn ít nhất 1 thành viên.";return}
+      pm.className="msg info";pm.textContent="⏳ Đang tạo nhóm…";
+      api({nhom:"tao",tenNhom:tn||("Nhóm của "+u.ten),tv:tv.map(nameKey).join(",")}).then(r=>{if(r&&r.ok){CH={phong:"g:"+r.id,ten:"👥 "+(tn||("Nhóm của "+u.ten)),owner:nameKey(u.ten)};
+        api({nhom:"ds"}).then(d=>{if(d&&d.ok)CH_DS={nhom:d.nhom||[],rieng:d.rieng||[]};showChat()})}else{pm.className="msg bad";pm.textContent="❌ "+((r&&r.err)||"Chưa tạo được.")}})})};
+  if(g){const ga=$("#gAdd");if(ga)ga.onclick=()=>pick("➕ Thêm người vào nhóm",false,n=>api({nhom:"them",id:g.id,tv:nameKey(n)}).then(r=>{if(r&&r.ok){g.tv.push(n);showChat()}else{const cm=$("#chMsg");cm.className="msg bad";cm.textContent="❌ "+((r&&r.err)||"Chưa thêm được.")}}));
+    $("#gOut").onclick=()=>api({nhom:"roi",id:g.id}).then(()=>{CH_DS.nhom=CH_DS.nhom.filter(x=>x.id!==g.id);CH={phong:"chung",ten:"🌏 Phòng chung",owner:nameKey(u.ten)};showChat()})}
 }
 function showRank(){
   const u=curUser(), me=u?nameKey(u.ten):"";
