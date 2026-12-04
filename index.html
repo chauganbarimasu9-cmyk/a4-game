@@ -497,7 +497,7 @@ function showLogin(msg){
       const mv=$("#lm");
       if(mv&&mv.checked){u.stars={...g.stars};u.open={...g.open};u.ve=g.ve||0;u.thuong={...(g.thuong||{})};try{localStorage.removeItem(KEY)}catch(e){}}
     }
-    u.last=Date.now();ACC.cur=k;accSave();P=load();GIVEN=new Set();pendingFull();giveGift();showMap();
+    u.last=Date.now();ACC.cur=k;accSave();P=load();GIVEN=new Set();pendingFull();giveGift();pushRank();showMap();
   };
   window.scrollTo(0,0);
 }
@@ -1546,6 +1546,6 @@ const MUSIC=(()=>{
   return {start,stop};
 })();
 
-curUser()?showMap():showLogin();
+pushRank();curUser()?showMap():showLogin();
 </script>
 </body></html>
