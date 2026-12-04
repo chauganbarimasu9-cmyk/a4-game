@@ -604,6 +604,10 @@ function openLevel(id){
   <div id="body"></div>`;
   $("#back").onclick=showMap;placeMusic();
   if(GIVEN.has(id)) renderGiven(); else renderPlay();
+  // Quà tân binh: lần đầu mở một màn bất kỳ được tặng 1 vé gợi ý (một lần cho mỗi tài khoản/khách)
+  if(!GIVEN.has(id)&&!(P.thuong||{}).tanbinh){P.thuong=P.thuong||{};P.thuong.tanbinh=1;P.ve=(P.ve||0)+1;save();
+    const hb=$("#hintBtn");if(hb)hb.textContent=hintLabel();
+    say("🎁 Quà tân binh: bạn được tặng 1 🎟 vé gợi ý! Bấm 💡 Gợi ý để xem mà không bị trừ sao.","info")}
   window.scrollTo(0,0);
 }
 function renderPlay(){
