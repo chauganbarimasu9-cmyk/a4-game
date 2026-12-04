@@ -485,6 +485,7 @@ function showLogin(msg){
   placeMusic();
   const say=(t,c)=>{const m=$("#lmsg");m.textContent=t;m.className="msg "+c};
   app.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{$("#ln").value=b.dataset.pick;$("#lp").value="";$("#lp").focus();say("Nhập mã PIN của "+b.dataset.pick+".","info")});
+  $("#ln").oninput=()=>{delete $("#lf").dataset.daHoi};
   $("#lp").oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,4)};
   $("#guest").onclick=()=>{ACC.cur=null;accSave();P=load();GIVEN=new Set();showMap();};
   $("#lf").onsubmit=e=>{
@@ -494,12 +495,22 @@ function showLogin(msg){
     if(!/^\d{4}$/.test(p))return say("Mã PIN phải gồm đúng 4 chữ số.","bad");
     let u=ACC.users[k];
     if(u){if(u.pin!==pinHash(n,p))return say("Sai mã PIN của "+u.ten+". Thử lại nhé.","bad")}
+    else if(RANK_URL&&!$("#lf").dataset.daHoi){
+      // tên chưa có trên máy này: hỏi Sheet xem đã chơi ở máy khác chưa
+      say("⏳ Đang tìm tài khoản trên các máy khác…","info");$("#lf").dataset.daHoi="1";
+      pullSync(n,pinHash(n,p)).then(r=>{
+        if(!r.ok&&r.err==="pin"){delete $("#lf").dataset.daHoi;return say("Tên "+n+" đã có người dùng ở máy khác với mã PIN khác. Nhập đúng PIN hoặc chọn tên khác.","bad")}
+        if(r.ok&&r.data){let d;try{d=JSON.parse(r.data)}catch(e){}
+          const nu=ACC.users[k]={ten:n,pin:pinHash(n,p),stars:{},open:{},tao:Date.now()};mergeInto(nu,d);}
+        $("#lf").requestSubmit()});
+      return;
+    }
     else{
       u=ACC.users[k]={ten:n,pin:pinHash(n,p),stars:{},open:{},tao:Date.now()};
       const mv=$("#lm");
       if(mv&&mv.checked){u.stars={...g.stars};u.open={...g.open};u.ve=g.ve||0;u.thuong={...(g.thuong||{})};try{localStorage.removeItem(KEY)}catch(e){}}
     }
-    u.last=Date.now();ACC.cur=k;accSave();P=load();GIVEN=new Set();pendingFull();giveGift();pushRank();showMap();
+    u.last=Date.now();ACC.cur=k;accSave();P=load();GIVEN=new Set();pendingFull();giveGift();syncNow();showMap();
   };
   window.scrollTo(0,0);
 }
@@ -507,7 +518,20 @@ function showLogin(msg){
 /* ====== BẢNG XẾP HẠNG (người chơi trên máy này) ====== */
 /* BẢNG XẾP HẠNG CHUNG (mọi máy): Google Sheet + Apps Script của chủ game. Để trống RANK_URL thì chỉ xếp hạng trong máy. */
 function pushRank(){const u=curUser();if(!RANK_URL||!u)return;clearTimeout(rankT);
-  rankT=setTimeout(()=>{try{fetch(RANK_URL+"?"+new URLSearchParams({ten:u.ten,sao:sumStars(u.stars),man:Object.keys(u.stars||{}).length,hh:crown(u.stars).trim()})).catch(()=>{})}catch(e){}},1200)}
+  rankT=setTimeout(()=>{try{fetch(RANK_URL+"?"+new URLSearchParams({ten:u.ten,sao:sumStars(u.stars),man:Object.keys(u.stars||{}).length,hh:crown(u.stars).trim(),
+    pin:u.pin,data:JSON.stringify({stars:u.stars||{},open:u.open||{},ve:u.ve||0,thuong:u.thuong||{}})})).catch(()=>{})}catch(e){}},1200)}
+/* ĐỒNG BỘ GIỮA CÁC MÁY: lấy tiến độ đã lưu trên Sheet (đúng tên + PIN) rồi gộp với máy này (lấy phần tốt hơn) */
+function pullSync(ten,pin){if(!RANK_URL)return Promise.resolve({ok:false,err:"off"});
+  return fetch(RANK_URL+"?"+new URLSearchParams({lay:nameKey(ten),pin})).then(r=>r.json()).then(v=>Array.isArray(v)?{ok:false,err:"old"}:v).catch(()=>({ok:false,err:"net"}))}
+function mergeInto(u,d){if(!d)return false;const b=JSON.stringify([u.stars,u.ve,u.thuong]);
+  u.stars=u.stars||{};u.open=u.open||{};u.thuong=u.thuong||{};
+  for(const[k,v]of Object.entries(d.stars||{}))u.stars[k]=Math.max(u.stars[k]||0,+v||0);
+  for(const k of Object.keys(d.open||{}))u.open[k]=true;
+  for(const[k,v]of Object.entries(d.thuong||{}))u.thuong[k]=(u.thuong[k]||0)|(+v||0);
+  u.ve=Math.max(u.ve||0,+d.ve||0);return JSON.stringify([u.stars,u.ve,u.thuong])!==b}
+function syncNow(){const u=curUser();if(!u||!RANK_URL)return;pullSync(u.ten,u.pin).then(r=>{
+  if(r.ok&&r.data){let d;try{d=JSON.parse(r.data)}catch(e){}if(curUser()===u&&mergeInto(u,d)){accSave();P=load();if(!cur)showMap()}}
+  pushRank()})}
 function rankRows(list,meName){const tot=LEVELS.filter(l=>l.loai!=="soon").length;
   return list.length?list.map((x,i)=>`<div class="r1 ${nameKey(x.ten)===meName?"me":""}"><span class="no">${["🥇","🥈","🥉"][i]||i+1}</span><span class="nm"><b>${x.hh?esc(x.hh)+" ":""}${esc(x.ten)}</b><br><span class="muted">${x.n}/${tot} màn đã giải</span></span><span class="stars"><b>${x.s}</b> ★</span></div>`).join(""):'<div class="muted">Chưa có ai. Đăng nhập rồi giải màn để vào bảng xếp hạng.</div>'}
 function showRank(){
@@ -1548,6 +1572,6 @@ const MUSIC=(()=>{
   return {start,stop};
 })();
 
-pushRank();curUser()?showMap():showLogin();
+syncNow();curUser()?showMap():showLogin();
 </script>
 </body></html>
