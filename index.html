@@ -67,6 +67,18 @@ input[type=number]{width:90px;height:44px;box-sizing:border-box}
 .bigstars{font-size:2rem;color:var(--yellow);letter-spacing:4px}
 .tt{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;padding:10px 14px;background:#fff;color:#000;font-weight:800;text-decoration:none;min-height:44px}
 .foot{display:flex;gap:8px;flex-wrap:wrap}
+/* tài khoản người chơi */
+.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.who .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who button{min-height:40px;padding:6px 10px;font-size:.88rem}
+.login label{font-weight:600}
+.login input{width:100%;box-sizing:border-box;min-height:46px}
+.plist{display:flex;flex-wrap:wrap;gap:8px}
+.rank{display:flex;flex-direction:column;gap:6px}
+.rank .r1{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--panel)}
+.rank .r1.me{border-color:var(--yellow)}
+.rank .no{font-family:var(--f-display);font-size:1.3rem;width:2ch;text-align:center}
+.rank .nm{flex:1;min-width:0}
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
 .modal .box{background:#111;border:1px solid var(--red);border-radius:14px;padding:18px;max-width:380px;display:flex;flex-direction:column;gap:14px}
@@ -275,10 +287,26 @@ const LEVELS = [
 
 ];
 
+/* ====== TÀI KHOẢN NGƯỜI CHƠI ======
+   Mỗi người chơi: tên + mã PIN 4 số, thành tích (sao, màn đã giải) lưu riêng theo tài khoản trên máy này.
+   Trạng thái "đã chịu thua" KHÔNG lưu vào tài khoản (chỉ giữ trong lượt chơi). */
+const ACC_KEY="a4-tai-khoan-v1";
+function accLoad(){try{const s=JSON.parse(localStorage.getItem(ACC_KEY));if(s&&s.users)return s}catch(e){}return {users:{},cur:null}}
+let ACC=accLoad();
+function accSave(){try{localStorage.setItem(ACC_KEY,JSON.stringify(ACC))}catch(e){}}
+const cleanName=n=>String(n||"").trim().replace(/\s+/g," ");
+const nameKey=n=>cleanName(n).toLowerCase();
+function pinHash(n,p){let h=2166136261;for(const c of nameKey(n)+"|"+p+"|a4"){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function curUser(){return ACC.cur&&ACC.users[ACC.cur]||null}
+const sumStars=s=>Object.values(s||{}).reduce((a,b)=>a+b,0);
+
 /* ====== TRẠNG THÁI ====== */
-const KEY="a4-tien-do-v4";
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stars)return s}catch(e){}return {stars:{},open:{}}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+const KEY="a4-tien-do-v4";     // tiến độ khi chơi không cần tài khoản (khách)
+function loadGuest(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.stars)return s}catch(e){}return {stars:{},open:{}}}
+function load(){const u=curUser();if(u)return {stars:{...(u.stars||{})},open:{...(u.open||{})}};return loadGuest()}
+function save(){const u=curUser();
+  if(u){u.stars=P.stars;u.open=P.open;u.last=Date.now();accSave();return}
+  try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
 let P=load();                 // lưu lâu dài: sao + màn đã mở
 let GIVEN=new Set();          // chỉ trong lượt chơi này, KHÔNG lưu
 let cur=null;                 // màn đang chơi: {lv, wrong, hints, won}
@@ -369,7 +397,9 @@ function showMap(){
   cur=null;
   const k1=zoneLv(1);
   const solved=Object.keys(P.stars).length, tot=Object.values(P.stars).reduce((a,b)=>a+b,0);
-  let h=`<div class="hero">${HERO_SVG}<span class="muted">DỰ ÁN A4 · @nangcaptuduy_</span>
+  const u=curUser();
+  let h=`<div class="who"><span class="nm">👤 ${u?`<b>${esc(u.ten)}</b>`:'Khách <span class="muted">(chưa lưu tên)</span>'}</span><button class="ghost" id="rankBtn">🏆 Xếp hạng</button><button class="ghost" id="acctBtn">${u?"Đổi người chơi":"Đăng nhập"}</button></div>
+  <div class="hero">${HERO_SVG}<span class="muted">DỰ ÁN A4 · @nangcaptuduy_</span>
   <h1>Nâng cấp <span class="r">tư duy</span></h1>
   <div class="sub">99.9% lầm tưởng, 0.1% thấu hiểu. Bạn thuộc nhóm nào?</div>
   <div class="stats"><span><b>${solved}</b> màn đã giải</span><span><b>${GIVEN.size}</b> chịu thua</span><span class="stars"><b>${tot}</b> ★</span></div></div>`;
@@ -386,12 +416,64 @@ function showMap(){
     h+=`</section>`;
   }
   h+=`<div class="foot"><button class="pri" id="newRun">↻ Chơi lượt mới</button></div>
-  <p class="muted">Lượt chơi mới mở lại các màn đã chịu thua. Sao và các màn đã mở vẫn được giữ trên máy này. Câu đố được dựng lại từ các video của kênh, hình vẽ minh họa tự làm.</p>`;
+  <p class="muted">Lượt chơi mới mở lại các màn đã chịu thua. ${u?`Sao và các màn đã giải được lưu vào tài khoản <b>${esc(u.ten)}</b> trên máy này.`:"Bạn đang chơi khách: sao chỉ lưu tạm trên máy này. Đăng nhập để lưu thành tích theo tên."} Câu đố được dựng lại từ các video của kênh, hình vẽ minh họa tự làm.</p>`;
   parkMusic();app.innerHTML=h;placeMusic();
   app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>openLevel(b.dataset.go));
   app.querySelectorAll("[data-sum]").forEach(b=>b.onclick=()=>showSummary(+b.dataset.sum));
   $("#newRun").onclick=()=>{GIVEN=new Set();showMap();};
+  $("#acctBtn").onclick=()=>{ACC.cur=null;accSave();P=load();GIVEN=new Set();showLogin();};
+  $("#rankBtn").onclick=showRank;
   window.scrollTo(0,0);
+}
+
+/* ====== ĐĂNG NHẬP / TẠO TÀI KHOẢN ====== */
+function showLogin(msg){
+  cur=null;
+  const list=Object.values(ACC.users).sort((a,b)=>(b.last||0)-(a.last||0));
+  const g=loadGuest(), gN=Object.keys(g.stars).length;
+  parkMusic();app.innerHTML=`<div class="hero"><span class="muted">DỰ ÁN A4 · @nangcaptuduy_</span>
+  <h1>Nâng cấp <span class="r">tư duy</span></h1><div class="sub">Đăng nhập để lưu thành tích của bạn</div></div>
+  <form class="de login" id="lf" novalidate>
+    <label for="ln">Tên người chơi</label><input id="ln" maxlength="20" autocomplete="nickname" placeholder="Ví dụ: Yến" value="">
+    <label for="lp">Mã PIN 4 số</label><input id="lp" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+    ${gN?`<label class="row" style="font-weight:400"><input type="checkbox" id="lm" style="width:auto;min-height:0"> Chuyển ${gN} màn đã giải khi chơi khách vào tài khoản MỚI này</label>`:""}
+    <div class="msg ${msg?"bad":"info"}" id="lmsg">${msg?esc(msg):"Tên mới sẽ tự tạo tài khoản. Nhớ mã PIN để lần sau vào lại."}</div>
+    <button class="pri" type="submit">▶ Vào chơi</button>
+  </form>
+  ${list.length?`<div class="de"><div class="sub">Người chơi trên máy này</div><div class="plist">${list.map(x=>`<button class="ghost" data-pick="${esc(x.ten)}">👤 ${esc(x.ten)} · <span class="stars">${sumStars(x.stars)}★</span></button>`).join("")}</div><div class="muted">Bấm vào tên rồi nhập mã PIN.</div></div>`:""}
+  <button class="ghost" id="guest">Chơi khách, không cần tài khoản</button>
+  <p class="muted">Tài khoản và thành tích được lưu trong trình duyệt của máy này. Màn đã chịu thua không được lưu: chơi lượt mới là mở lại.</p>`;
+  placeMusic();
+  const say=(t,c)=>{const m=$("#lmsg");m.textContent=t;m.className="msg "+c};
+  app.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{$("#ln").value=b.dataset.pick;$("#lp").value="";$("#lp").focus();say("Nhập mã PIN của "+b.dataset.pick+".","info")});
+  $("#lp").oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,4)};
+  $("#guest").onclick=()=>{ACC.cur=null;accSave();P=load();GIVEN=new Set();showMap();};
+  $("#lf").onsubmit=e=>{
+    e.preventDefault();
+    const n=cleanName($("#ln").value), p=$("#lp").value, k=nameKey(n);
+    if(n.length<2)return say("Tên cần ít nhất 2 ký tự.","bad");
+    if(!/^\d{4}$/.test(p))return say("Mã PIN phải gồm đúng 4 chữ số.","bad");
+    let u=ACC.users[k];
+    if(u){if(u.pin!==pinHash(n,p))return say("Sai mã PIN của "+u.ten+". Thử lại nhé.","bad")}
+    else{
+      u=ACC.users[k]={ten:n,pin:pinHash(n,p),stars:{},open:{},tao:Date.now()};
+      const mv=$("#lm");
+      if(mv&&mv.checked){u.stars={...g.stars};u.open={...g.open};try{localStorage.removeItem(KEY)}catch(e){}}
+    }
+    u.last=Date.now();ACC.cur=k;accSave();P=load();GIVEN=new Set();showMap();
+  };
+  window.scrollTo(0,0);
+}
+
+/* ====== BẢNG XẾP HẠNG (người chơi trên máy này) ====== */
+function showRank(){
+  const me=ACC.cur;
+  const list=Object.entries(ACC.users).map(([k,u])=>({k,ten:u.ten,s:sumStars(u.stars),n:Object.keys(u.stars||{}).length}))
+    .sort((a,b)=>b.s-a.s||b.n-a.n||a.ten.localeCompare(b.ten,"vi"));
+  parkMusic();app.innerHTML=`<div class="topbar"><button class="ghost" id="back">← Bản đồ</button></div>
+  <h1>Bảng <span class="r">xếp hạng</span></h1><div class="sub">Người chơi trên máy này</div>
+  <div class="rank">${list.length?list.map((x,i)=>`<div class="r1 ${x.k===me?"me":""}"><span class="no">${["🥇","🥈","🥉"][i]||i+1}</span><span class="nm"><b>${esc(x.ten)}</b><br><span class="muted">${x.n}/${LEVELS.filter(l=>l.loai!=="soon").length} màn đã giải</span></span><span class="stars"><b>${x.s}</b> ★</span></div>`).join(""):'<div class="muted">Chưa có tài khoản nào. Đăng nhập để vào bảng xếp hạng.</div>'}</div>`;
+  $("#back").onclick=showMap;placeMusic();window.scrollTo(0,0);
 }
 
 function showSummary(k){
@@ -1405,6 +1487,6 @@ const MUSIC=(()=>{
   return {start,stop};
 })();
 
-showMap();
+curUser()?showMap():showLogin();
 </script>
 </body></html>
