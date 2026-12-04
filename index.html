@@ -508,7 +508,7 @@ function showLogin(msg){
     e.preventDefault();
     const n=cleanName($("#ln").value), p=$("#lp").value, k=nameKey(n);
     if(n.length<2)return say("Tên cần ít nhất 2 ký tự.","bad");
-    if(tenCam(n))return say("Tên này không được dùng. Vui lòng chọn tên khác.","bad");
+    if(tenCam(n)&&!ACC.users[nameKey(n)])return say("Tên này không được dùng. Vui lòng chọn tên khác.","bad");
     if(!/^\d{4}$/.test(p))return say("Mã PIN phải gồm đúng 4 chữ số.","bad");
     let u=ACC.users[k];
     if(u){if(u.pin!==pinHash(n,p))return say("Sai mã PIN của "+u.ten+". Thử lại nhé.","bad")}
@@ -562,7 +562,7 @@ function mergeInto(u,d){if(!d)return false;const b=JSON.stringify([u.stars,u.ve,
 function syncNow(){const u=curUser();if(!u||!RANK_URL)return;pullSync(u.ten,u.pin).then(r=>{
   if(r.ok&&r.data){let d;try{d=JSON.parse(r.data)}catch(e){}if(curUser()===u&&mergeInto(u,d)){accSave();P=load();if(!cur)showMap()}}
   pushRank()})}
-function rankRows(list,meName){const an=list.filter(x=>tenCam(x.ten)).length;list=list.filter(x=>!tenCam(x.ten));const note=an?`<div class="msg info">🙈 Có ${an} bạn đặt tên dễ gây hiểu lầm nên đã bị ẩn khỏi bảng xếp hạng.</div>`:"";const tot=LEVELS.filter(l=>l.loai!=="soon").length;
+function rankRows(list,meName){const an=list.filter(x=>tenCam(x.ten)&&nameKey(x.ten)!==meName).length;list=list.filter(x=>!tenCam(x.ten)||nameKey(x.ten)===meName);const note=an?`<div class="msg info">🙈 Có ${an} bạn đặt tên dễ gây hiểu lầm nên đã bị ẩn khỏi bảng xếp hạng.</div>`:"";const tot=LEVELS.filter(l=>l.loai!=="soon").length;
   return note+(list.length?list.map((x,i)=>`<div class="r1 ${nameKey(x.ten)===meName?"me":""}"><span class="no">${["🥇","🥈","🥉"][i]||i+1}</span><span class="nm"><b>${x.hh?esc(x.hh)+" ":""}${esc(x.ten)}</b><br><span class="muted">${x.n}/${tot} màn đã giải</span></span><span class="stars"><b>${x.s}</b> ★</span></div>`).join(""):'<div class="muted">Chưa có ai. Đăng nhập rồi giải màn để vào bảng xếp hạng.</div>')}
 /* PHÒNG CHAT (lưu trên Google Sheet): phòng chung, nhắn riêng 1-1, nhóm riêng (trưởng nhóm cần từ 6 ★).
    Chỉ tài khoản đã có trên bảng xếp hạng + đúng PIN mới gửi được / vào phòng riêng. */
@@ -591,7 +591,7 @@ function showChat(){
   const show=r=>{const L=$("#chList");if(!L)return clearInterval(chatT);
     if(!r||!r.ok||!Array.isArray(r.msgs)){$("#chSub").textContent=esc(CH.ten)+" · ⚠️ "+((r&&r.err)||"Chưa tải được (mất mạng, hoặc Sheet chưa cập nhật mã mới).");return}
     if(r.phong&&r.phong!==CH.phong)CH.phong=r.phong;
-    const ms=r.msgs.filter(x=>x.ten==="📢 HỆ THỐNG"||!tenCam(x.ten)),sig=JSON.stringify(ms);$("#chSub").textContent=`${CH.ten} · ${ms.length} tin gần nhất`;
+    const ms=r.msgs.filter(x=>x.ten==="📢 HỆ THỐNG"||!tenCam(x.ten)||(u&&nameKey(x.ten)===nameKey(u.ten))),sig=JSON.stringify(ms);$("#chSub").textContent=`${CH.ten} · ${ms.length} tin gần nhất`;
     {const sy=ms.filter(x=>x.ten.includes("HỆ THỐNG")).pop();let seen=0;try{seen=+localStorage.getItem("a4-sys-seen")||0}catch(e){}
      if(sy&&sy.t>seen){try{localStorage.setItem("a4-sys-seen",sy.t)}catch(e){}if(seen&&/ĐẦU BẢNG/.test(sy.m))phaoBong(2500)}}
     if(sig===last)return;last=sig;const me=u?nameKey(u.ten):"";const atEnd=L.scrollTop+L.clientHeight>=L.scrollHeight-30;
