@@ -83,6 +83,7 @@ input[type=number]{width:90px;height:44px;box-sizing:border-box}
 .chat .cm.sys{align-self:center;max-width:95%;background:#2a1f00;border:1px solid var(--yellow);color:var(--yellow);text-align:center}
 #phao{position:fixed;inset:0;pointer-events:none;z-index:80}
 .toastTop{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:81;background:#111;border:2px solid var(--yellow);color:var(--yellow);padding:10px 16px;border-radius:12px;font-weight:800;max-width:90vw;text-align:center}
+.hintImg{display:flex;gap:10px;align-items:center;margin-top:6px}.hintImg svg{flex:none;background:#1a1a1a;border-radius:12px;padding:6px}
 .promo{border:1px dashed #ff7a1a;color:#ffb070;border-radius:10px;padding:8px 10px;font-size:.9rem}
 .rank .r1.me{border-color:var(--yellow)}
 .rank .no{font-family:var(--f-display);font-size:1.3rem;width:2ch;text-align:center}
@@ -556,7 +557,7 @@ function mergeInto(u,d){if(!d)return false;const b=JSON.stringify([u.stars,u.ve,
   for(const[k,v]of Object.entries(d.stars||{}))u.stars[k]=Math.max(u.stars[k]||0,+v||0);
   for(const k of Object.keys(d.open||{}))u.open[k]=true;
   for(const[k,v]of Object.entries(d.thuong||{}))u.thuong[k]=(u.thuong[k]||0)|(+v||0);
-  u.bonus=u.bonus||{};for(const[k,v]of Object.entries(d.bonus||{}))u.bonus[k]=Math.max(u.bonus[k]||0,+v||0);
+  u.bonus=u.bonus||{};for(const[k,v]of Object.entries(d.bonus||{}))u.bonus[k]=(k in u.bonus)?Math.max(u.bonus[k],+v||0):(+v||0);
   u.ve=Math.max(u.ve||0,+d.ve||0);return JSON.stringify([u.stars,u.ve,u.thuong])!==b}
 function syncNow(){const u=curUser();if(!u||!RANK_URL)return;pullSync(u.ten,u.pin).then(r=>{
   if(r.ok&&r.data){let d;try{d=JSON.parse(r.data)}catch(e){}if(curUser()===u&&mergeInto(u,d)){accSave();P=load();if(!cur)showMap()}}
@@ -672,8 +673,9 @@ function openLevel(id){
 function renderPlay(){
   const lv=cur.lv;
   if(PROMO){$("#body").innerHTML=`<div class="play" id="area"></div><div class="msg" id="msg"></div>
-  <div class="promo">🔥 VÒNG THĂNG CẤP · không gợi ý, không chịu thua · sai tối đa 2 lần mỗi màn (đã sai <b id="pw">0</b>)</div>`;
-    GAMES[lv.loai]($("#area"));return}
+  <div class="promo">🔥 VÒNG THĂNG CẤP · không chịu thua · sai tối đa 2 lần mỗi màn (đã sai <b id="pw">0</b>)</div>
+  <div class="de" id="pH"></div>`;
+    GAMES[lv.loai]($("#area"));promoHints();return}
   $("#body").innerHTML=`<div class="play" id="area"></div><div class="msg" id="msg"></div><div id="hints"></div>
   <div class="foot"><button id="hintBtn">${hintLabel()}</button><button id="giveBtn">🏳 Chịu thua</button></div>`;
   $("#hintBtn").onclick=useHint; $("#giveBtn").onclick=askGiveUp;
@@ -726,7 +728,7 @@ let PROMO=null;
 function offerPromo(){
   $("#modal").innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="box">
   <h2>🔥 Chuỗi <span class="r">5 thắng!</span></h2>
-  <div>Bạn mở khoá <b>VÒNG THĂNG CẤP</b>: vượt <b>3 màn ngẫu nhiên liên tiếp</b>, không gợi ý, không chịu thua, mỗi màn sai tối đa 2 lần.</div>
+  <div>Bạn mở khoá <b>VÒNG THĂNG CẤP</b>: vượt <b>3 màn ngẫu nhiên liên tiếp</b>, không chịu thua, mỗi màn sai tối đa 2 lần. Không có gợi ý miễn phí, nhưng được đổi sao lấy gợi ý (2★, 3★, 4★).</div>
   <div class="sub">Thắng: +9 ★ và +3 🎟 vé gợi ý. Thua: không mất gì.</div>
   <div class="foot"><button class="pri" id="pYes">🔥 Vào vòng thăng cấp</button><button id="pNo">Để sau, chơi tiếp</button></div></div></div>`;
   $("#pNo").onclick=()=>$("#modal").innerHTML="";
@@ -738,6 +740,16 @@ function promoTop(){if(!PROMO)return;const t=$(".topbar .muted");if(t)t.innerHTM
   $("#back").onclick=()=>{$("#modal").innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="box"><h2>Bỏ vòng <span class="r">thăng cấp?</span></h2><div>Rời đi bây giờ là thua vòng này.</div>
     <div class="foot"><button class="pri" id="pStay">Chơi tiếp</button><button id="pQuit">Rời đi</button></div></div></div>`;
     $("#pStay").onclick=()=>$("#modal").innerHTML="";$("#pQuit").onclick=()=>{$("#modal").innerHTML="";PROMO=null;showMap()}}}
+/* Đổi sao lấy gợi ý trong vòng thăng cấp: 2★ gợi ý nhỏ, 3★ gợi ý lớn, 4★ gợi ý kèm hình minh hoạ. Sao bị trừ khỏi tổng (ghi vào P.bonus số âm). */
+const DOI=[{c:2,ten:"💡 Gợi ý nhỏ",mo:"ít thông tin"},{c:3,ten:"💡💡 Gợi ý lớn",mo:"nhiều thông tin"},{c:4,ten:"🖼 Gợi ý kèm hình",mo:"có hình minh hoạ + bước đầu của lời giải"}];
+function promoHints(){const H=$("#pH");if(!H||!PROMO)return;cur.mua=cur.mua||{};const lv=cur.lv,co=allStars(P);
+  const body=c=>c===2?`<div class="hint">${esc(lv.goiY[0])}</div>`:c===3?`<div class="hint">${esc(lv.goiY[1]||lv.goiY[0])}</div>`
+    :`<div class="hintImg">${lvIcon(lv.id).replace('class="ic"','class="ic" width="96" height="96"')}<div><div class="hint">${esc(lv.goiY[1]||lv.goiY[0])}</div><div class="hint">👉 Bước đầu: ${esc(String(lv.loiGiai).split(/(?<=[.!?])\s/)[0])}</div></div></div>`;
+  H.innerHTML=`<div class="sub">🛒 Đổi sao lấy gợi ý <span class="muted">(bạn đang có ${co} ★)</span></div>
+    <div class="row" style="flex-wrap:wrap">${DOI.map(d=>`<button class="ghost" data-doi="${d.c}" ${cur.mua[d.c]||co<d.c?"disabled":""}>${d.ten} · −${d.c}★</button>`).join("")}</div>
+    ${DOI.filter(d=>cur.mua[d.c]).map(d=>body(d.c)).join("")}`;
+  H.querySelectorAll("[data-doi]").forEach(b=>b.onclick=()=>{const c=+b.dataset.doi;if(allStars(P)<c)return say(`Không đủ sao: cần ${c} ★.`,"info");
+    P.bonus["doi|"+Date.now()]=-c;cur.mua[c]=1;save();say(`Đã đổi ${c} ★ lấy ${DOI.find(d=>d.c===c).ten.replace(/^\S+ /,"").toLowerCase()}. Còn ${allStars(P)} ★.`,"info");promoHints()})}
 function promoWin(){PROMO.i++;
   if(PROMO.i<3){$("#body").innerHTML=`<div class="res"><h2>✅ Qua màn ${PROMO.i}/3!</h2><div class="muted">Còn ${3-PROMO.i} màn nữa là thăng cấp.</div>
     <div class="foot"><button class="pri" id="pNext">Màn tiếp theo →</button></div></div>`;$("#pNext").onclick=()=>openLevel(PROMO.ids[PROMO.i]);return}
