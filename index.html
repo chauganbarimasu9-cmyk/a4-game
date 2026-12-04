@@ -683,7 +683,7 @@ function showRank(){
   if(u)pushRank();
   fetch(RANK_URL).then(r=>r.json()).then(v=>{if(!$("#rk"))return;
     const list=v.map(x=>({ten:String(x.ten),hh:String(x.hh||""),s:+x.sao||0,n:+x.man||0}));
-    $("#rk").innerHTML=rankRows(list,me);$("#rkSub").textContent="🌏 Tất cả người chơi có tài khoản ("+list.length+" người)";})
+    $("#rk").innerHTML=rankRows(list,me);$("#rkSub").textContent="🌏 Tất cả người chơi có tài khoản ("+list.filter(x=>!tenCam(x.ten)||nameKey(x.ten)===me).length+" người)";})
   .catch(()=>{const s=$("#rkSub");if(s)s.textContent="⚠️ Không tải được bảng chung (mất mạng?). Đang hiện người chơi trên máy này."});
 }
 
