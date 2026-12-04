@@ -301,6 +301,10 @@ let ACC=accLoad();
 function accSave(){try{localStorage.setItem(ACC_KEY,JSON.stringify(ACC))}catch(e){}}
 const cleanName=n=>String(n||"").trim().replace(/\s+/g," ");
 const nameKey=n=>cleanName(n).toLowerCase();
+/* Tên bị cấm (so sánh không dấu, bỏ khoảng trắng/ký tự đặc biệt) */
+const TEN_CAM=["nguoiyeuyen","nguoiiuyen"];
+const boDau=n=>String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[đĐ]/g,"d").toLowerCase().replace(/[^a-z0-9]/g,"");
+const tenCam=n=>TEN_CAM.some(x=>boDau(n).includes(x));
 function pinHash(n,p){let h=2166136261;for(const c of nameKey(n)+"|"+p+"|a4"){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
 function curUser(){return ACC.cur&&ACC.users[ACC.cur]||null}
 const sumStars=s=>Object.values(s||{}).reduce((a,b)=>a+b,0);
@@ -492,6 +496,7 @@ function showLogin(msg){
     e.preventDefault();
     const n=cleanName($("#ln").value), p=$("#lp").value, k=nameKey(n);
     if(n.length<2)return say("Tên cần ít nhất 2 ký tự.","bad");
+    if(tenCam(n))return say("Tên này không được dùng. Vui lòng chọn tên khác.","bad");
     if(!/^\d{4}$/.test(p))return say("Mã PIN phải gồm đúng 4 chữ số.","bad");
     let u=ACC.users[k];
     if(u){if(u.pin!==pinHash(n,p))return say("Sai mã PIN của "+u.ten+". Thử lại nhé.","bad")}
@@ -532,7 +537,7 @@ function mergeInto(u,d){if(!d)return false;const b=JSON.stringify([u.stars,u.ve,
 function syncNow(){const u=curUser();if(!u||!RANK_URL)return;pullSync(u.ten,u.pin).then(r=>{
   if(r.ok&&r.data){let d;try{d=JSON.parse(r.data)}catch(e){}if(curUser()===u&&mergeInto(u,d)){accSave();P=load();if(!cur)showMap()}}
   pushRank()})}
-function rankRows(list,meName){const tot=LEVELS.filter(l=>l.loai!=="soon").length;
+function rankRows(list,meName){list=list.filter(x=>!tenCam(x.ten));const tot=LEVELS.filter(l=>l.loai!=="soon").length;
   return list.length?list.map((x,i)=>`<div class="r1 ${nameKey(x.ten)===meName?"me":""}"><span class="no">${["🥇","🥈","🥉"][i]||i+1}</span><span class="nm"><b>${x.hh?esc(x.hh)+" ":""}${esc(x.ten)}</b><br><span class="muted">${x.n}/${tot} màn đã giải</span></span><span class="stars"><b>${x.s}</b> ★</span></div>`).join(""):'<div class="muted">Chưa có ai. Đăng nhập rồi giải màn để vào bảng xếp hạng.</div>'}
 function showRank(){
   const u=curUser(), me=u?nameKey(u.ten):"";
