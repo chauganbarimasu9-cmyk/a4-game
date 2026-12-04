@@ -562,8 +562,8 @@ function mergeInto(u,d){if(!d)return false;const b=JSON.stringify([u.stars,u.ve,
 function syncNow(){const u=curUser();if(!u||!RANK_URL)return;pullSync(u.ten,u.pin).then(r=>{
   if(r.ok&&r.data){let d;try{d=JSON.parse(r.data)}catch(e){}if(curUser()===u&&mergeInto(u,d)){accSave();P=load();if(!cur)showMap()}}
   pushRank()})}
-function rankRows(list,meName){list=list.filter(x=>!tenCam(x.ten));const tot=LEVELS.filter(l=>l.loai!=="soon").length;
-  return list.length?list.map((x,i)=>`<div class="r1 ${nameKey(x.ten)===meName?"me":""}"><span class="no">${["🥇","🥈","🥉"][i]||i+1}</span><span class="nm"><b>${x.hh?esc(x.hh)+" ":""}${esc(x.ten)}</b><br><span class="muted">${x.n}/${tot} màn đã giải</span></span><span class="stars"><b>${x.s}</b> ★</span></div>`).join(""):'<div class="muted">Chưa có ai. Đăng nhập rồi giải màn để vào bảng xếp hạng.</div>'}
+function rankRows(list,meName){const an=list.filter(x=>tenCam(x.ten)).length;list=list.filter(x=>!tenCam(x.ten));const note=an?`<div class="msg info">🙈 Có ${an} bạn đặt tên dễ gây hiểu lầm nên đã bị ẩn khỏi bảng xếp hạng.</div>`:"";const tot=LEVELS.filter(l=>l.loai!=="soon").length;
+  return note+(list.length?list.map((x,i)=>`<div class="r1 ${nameKey(x.ten)===meName?"me":""}"><span class="no">${["🥇","🥈","🥉"][i]||i+1}</span><span class="nm"><b>${x.hh?esc(x.hh)+" ":""}${esc(x.ten)}</b><br><span class="muted">${x.n}/${tot} màn đã giải</span></span><span class="stars"><b>${x.s}</b> ★</span></div>`).join(""):'<div class="muted">Chưa có ai. Đăng nhập rồi giải màn để vào bảng xếp hạng.</div>')}
 /* PHÒNG CHAT (lưu trên Google Sheet): phòng chung, nhắn riêng 1-1, nhóm riêng (trưởng nhóm cần từ 6 ★).
    Chỉ tài khoản đã có trên bảng xếp hạng + đúng PIN mới gửi được / vào phòng riêng. */
 let chatT=null, CH={phong:"chung",ten:"🌏 Phòng chung"}, CH_DS={nhom:[],rieng:[]};
