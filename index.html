@@ -653,6 +653,10 @@ function hsGoiY(v,p,c){const [o,d]=v.tt[p],w=k=>(o+k)%4,f=(t,x)=>t.replace("{x}"
   if(c===5)return`Tôi ${f(v.pA[1],v.ph[w(1)])}.`;
   if(c===6)return o===v.ck?`Tôi ${f(v.pA[1],v.ph[w(1)])}, cũng ${f(v.pA[1],v.ph[w(2)])}.`:`Tôi ${f(v.pA[0],v.ph[o])}.`;
   return`Tôi ${f(v.pA[0],v.ph[o])} và ${f(v.pB[0],v.uong[d])}.`}
+/* Gợi ý QUAN TRỌNG: mở khóa khi vai hoàn thành nhiệm vụ riêng. Vai 0–2: loại 1 nghi phạm vô tội; vai 3–5 (và Trợ lý): loại 1 đáp án phụ sai của hung thủ */
+function hsQT(v,i){const hung=v.ng.indexOf(v.dap[0]),con=[0,1,2,3].filter(x=>x!==hung),db=v.tt[hung][1],sai=[0,1,2,3].filter(x=>x!==db);
+  if(i<3)return`${v.ng[con[(i+1)%3]]} KHÔNG phải hung thủ: có người làm chứng ngoại phạm.`;
+  return`Hung thủ ${v.pB[1].replace("{x}",v.uong[sai[i%3]])}.`}
 function isAdmin(){const u=curUser();return!!u&&ADMIN.includes(nameKey(u.ten))}
 /* thứ tự vụ án riêng của từng nhóm (mọi thành viên thấy giống nhau) */
 function hsThuTu(gid){let h=0;for(const c of String(gid))h=(h*31+c.charCodeAt(0))>>>0;const a=HS.slice();for(let i=a.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -700,9 +704,9 @@ function showCoop(g,pz){
     const doi=r.tv.map(t=>{const k=nameKey(t);return`<b>${esc(t)}</b> (${k in cua?esc(ten(cua[k])):k===me?esc(ten(vi)):"chưa chọn vai"})`}).join(", ");
     B.innerHTML=head+`<div class="de"><div class="sub">🎭 Vai của bạn: ${esc(nv.ten)}</div><div class="muted">Đội phá án: ${doi}.</div>
       <div class="hint">📝 Nhiệm vụ riêng: ${esc(nv.hoi)}</div>
-      ${dung?'<div class="msg ok">✅ Hoàn thành nhiệm vụ riêng! +2 ★</div>':daLam?'<div class="msg bad">❌ Nhiệm vụ riêng chưa đúng (chỉ được trả lời 1 lần).</div>':
+      ${dung?`<div class="msg ok">✅ Hoàn thành nhiệm vụ riêng! +2 ★</div><div class="hint">🔓 Gợi ý quan trọng: <b>${esc(hsQT(v,vi))}</b></div><button class="ghost" id="qtShare">📤 Gửi gợi ý quan trọng vào chat nhóm</button><div class="msg" id="qtMsg"></div>`:daLam?'<div class="msg bad">❌ Nhiệm vụ riêng chưa đúng (chỉ được trả lời 1 lần).</div>':
       `<div class="row"><select id="nvA"><option value="">chọn</option>${nv.ds.map(x=>`<option>${esc(x)}</option>`).join("")}</select><button id="nvOk">Nộp nhiệm vụ</button></div>`}
-      ${adm?`<div class="muted">👑 Đáp án nhiệm vụ: <b>${esc(nv.dap)}</b></div>`:""}</div>
+      <div class="muted">🔒 Làm đúng nhiệm vụ để mở khóa 1 gợi ý quan trọng về hung thủ.</div>${adm?`<div class="muted">👑 Đáp án nhiệm vụ: <b>${esc(nv.dap)}</b> · Gợi ý mở khóa: ${esc(hsQT(v,vi))}</div>`:""}</div>
       <div class="de"><div class="sub">🔑 Manh mối CỦA BẠN (${mine.length}/${v.mm.length})</div>${mine.map(m=>`<div class="hint">${esc(m)}</div>`).join("")}
       <div class="muted">${v.mm.length-mine.length} manh mối còn lại nằm ở ${n-1} bạn khác trong nhóm. Gửi manh mối của bạn vào chat nhóm nhé!</div>
       <button class="ghost" id="hsShare">📤 Gửi manh mối của tôi vào chat nhóm</button><div class="msg" id="hsMsg"></div></div>
@@ -724,8 +728,10 @@ function showCoop(g,pz){
           B.querySelectorAll("[data-gy]").forEach(y=>y.disabled=allStars(P)<+y.dataset.gy)}
         else{m.className="msg bad";m.textContent="❌ "+((x&&x.err)||"Chưa hỏi được, không bị trừ sao.");B.querySelectorAll("[data-gy]").forEach(y=>y.disabled=allStars(P)<+y.dataset.gy)}})
       .catch(()=>{m.className="msg bad";m.textContent="❌ Mất mạng, không bị trừ sao.";B.querySelectorAll("[data-gy]").forEach(y=>y.disabled=allStars(P)<+y.dataset.gy)})});
+    const qs=$("#qtShare");if(qs)qs.onclick=()=>{const m=$("#qtMsg");m.className="msg info";m.textContent="⏳ Đang gửi…";
+      api({chat:1,phong:g.phong,gui:`🔓 [${nv.ten} – vụ ${pz}] Gợi ý quan trọng: ${hsQT(v,vi)}`}).then(x=>{m.className="msg "+(x&&x.ok?"ok":"bad");m.textContent=x&&x.ok?"✅ Đã gửi vào chat nhóm.":"❌ "+((x&&x.err)||"Chưa gửi được.")}).catch(()=>{m.className="msg bad";m.textContent="❌ Mất mạng."})};
     const vo=$("#nvOk");if(vo)vo.onclick=()=>{const a=$("#nvA").value;if(!a)return;P.thuong=P.thuong||{};P.thuong[nk]=1;
-      if(a===nv.dap){P.bonus[nk]=2;phaoBong(1500);toast("🎭 Hoàn thành nhiệm vụ riêng! +2 ★")}else toast("❌ Chưa đúng, nhiệm vụ riêng đã khóa.");save();draw(r)};
+      if(a===nv.dap){P.bonus[nk]=2;phaoBong(1500);toast("🎭 Hoàn thành nhiệm vụ! +2 ★ và mở khóa gợi ý quan trọng")}else toast("❌ Chưa đúng, nhiệm vụ riêng đã khóa.");save();draw(r)};
     const vai=nv.ten;
     $("#hsList").onclick=()=>showCoop(g);
     $("#hsShare").onclick=()=>{const m=$("#hsMsg");m.className="msg info";m.textContent="⏳ Đang gửi…";
