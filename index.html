@@ -476,6 +476,7 @@ function showMap(){
   app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>openLevel(b.dataset.go));
   app.querySelectorAll("[data-sum]").forEach(b=>b.onclick=()=>showSummary(+b.dataset.sum));
   $("#newRun").onclick=()=>{GIVEN=new Set();showMap();};
+  setTimeout(checkDoiTruong,400);
   $("#acctBtn").onclick=()=>{ACC.cur=null;accSave();P=load();GIVEN=new Set();showLogin();};
   $("#rankBtn").onclick=showRank;const cb=$("#chatBtn");if(cb)cb.onclick=showChat;
   window.scrollTo(0,0);
@@ -671,6 +672,16 @@ function showCoop(g,pz){
   };
   api({hs:"xem",id:g.id}).then(draw).catch(()=>draw(null));
 }
+/* Đủ 6 ★: báo riêng cho người chơi là đã đủ điều kiện làm ĐỘI TRƯỞNG (một lần cho mỗi tài khoản) */
+function checkDoiTruong(){const u=curUser();if(!u||!RANK_URL||PROMO||allStars(P)<6||P.thuong.doitruong||$("#modal").innerHTML)return;
+  P.thuong.doitruong=1;save();phaoBong(1500);
+  $("#modal").innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="box">
+  <h2>🎖 Đủ điều kiện <span class="r">đội trưởng!</span></h2>
+  <div>Chúc mừng <b>${esc(u.ten)}</b>! Bạn đã có từ <b>6 ★</b> trở lên, đủ yêu cầu để trở thành <b>ĐỘI TRƯỞNG</b>.</div>
+  <div class="sub">Tạo nhóm, rủ bạn bè cùng chơi <b>🧩 Hợp sức phá án</b>: mỗi người giữ một phần manh mối, cả nhóm ghép lại để tìm hung thủ. Phá án xong mỗi người +5 ★.</div>
+  <div class="foot"><button class="pri" id="dtYes">👥 Tạo nhóm ngay</button><button id="dtNo">Để sau</button></div></div></div>`;
+  $("#dtNo").onclick=()=>$("#modal").innerHTML="";
+  $("#dtYes").onclick=()=>{$("#modal").innerHTML="";showChat();setTimeout(()=>{const b=$("#grBtn");b&&b.click()},300)}}
 function showRank(){
   const u=curUser(), me=u?nameKey(u.ten):"";
   const local=Object.values(ACC.users).map(u=>({ten:u.ten,hh:crown(u.stars).trim(),s:allStars(u),n:Object.keys(u.stars||{}).length}))
