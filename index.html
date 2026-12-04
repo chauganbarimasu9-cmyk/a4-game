@@ -650,6 +650,12 @@ function hsVaiDs(v){return v.vai.concat([HS_TROLY])}
 function hsNv(v,i){const ds=hsVaiDs(v),[ten,mau]=ds[i].split("|"),hung=v.ng.indexOf(v.dap[0]),con=[0,1,2,3].filter(x=>x!==hung),
   tro=i>=v.vai.length,k=tro?0:i%3,p=con[k],hoi=tro||i<3?"o":"u";
   return{ten,hoi:mau.split("{p}").join(v.ng[p]),loai:hoi,ds:hoi==="o"?v.ph:v.uong,dap:hoi==="o"?v.ph[v.tt[p][0]]:v.uong[v.tt[p][1]]}}
+/* HỎI NHÂN VẬT: đổi sao lấy 1 gợi ý (luôn nói thật) từ nhân vật được chọn, gợi ý gửi vào chat nhóm cho cả nhóm */
+const HS_GY=[{c:5,ten:"🟢 Gợi ý đơn giản"},{c:6,ten:"🟡 Gợi ý trung lập"},{c:9,ten:"🔴 Gợi ý tốt nhất"}];
+function hsGoiY(v,p,c){const [o,d]=v.tt[p],w=k=>(o+k)%4;
+  if(c===5)return`Tôi không ở ${v.ph[w(1)]}.`;
+  if(c===6)return o===3?`Tôi không ở ${v.ph[w(1)]}, cũng không ở ${v.ph[w(2)]}.`:`Tôi ở ${v.ph[o]}.`;
+  return`Tôi ở ${v.ph[o]} và đã uống ${v.uong[d]}.`}
 function isAdmin(){const u=curUser();return!!u&&ADMIN.includes(nameKey(u.ten))}
 /* thứ tự vụ án riêng của từng nhóm (mọi thành viên thấy giống nhau) */
 function hsThuTu(gid){let h=0;for(const c of String(gid))h=(h*31+c.charCodeAt(0))>>>0;const a=HS.slice();for(let i=a.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -702,12 +708,24 @@ function showCoop(g,pz){
       <div class="de"><div class="sub">🔑 Manh mối CỦA BẠN (${mine.length}/${v.mm.length})</div>${mine.map(m=>`<div class="hint">${esc(m)}</div>`).join("")}
       <div class="muted">${v.mm.length-mine.length} manh mối còn lại nằm ở ${n-1} bạn khác trong nhóm. Gửi manh mối của bạn vào chat nhóm nhé!</div>
       <button class="ghost" id="hsShare">📤 Gửi manh mối của tôi vào chat nhóm</button><div class="msg" id="hsMsg"></div></div>
+      ${s.xong||s.sai>=3?"":`<div class="de"><div class="sub">🗣️ Hỏi nhân vật (đổi ★ lấy gợi ý)</div>
+      <div class="muted">Chọn 1 nhân vật để hỏi. Nhân vật luôn nói thật. Gợi ý được gửi vào chat nhóm cho cả nhóm cùng xem. Bạn đang có <b id="gySao">${allStars(P)}</b> ★.</div>
+      <div class="row"><label for="gyN">Hỏi</label><select id="gyN">${v.ng.map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join("")}</select></div>
+      ${HS_GY.map(x=>`<button data-gy="${x.c}" ${allStars(P)<x.c?"disabled":""}>${x.ten} · ${x.c} ★</button>`).join("")}<div class="msg" id="gyMsg"></div></div>`}
       <div class="de"><div class="sub">⚖️ Chốt đáp án của nhóm ${s.xong?"":`(còn ${3-s.sai} lượt)`}</div>
       ${s.xong?`<div class="msg ok">✅ Nhóm đã phá án: hung thủ là <b>${esc(v.dap[0])}</b>, đã uống <b>${esc(v.dap[1])}</b>.</div>`:s.sai>=3?'<div class="msg bad">🔒 Nhóm đã hết lượt cho vụ này.</div>':
       `<div class="row"><label for="hsA">Hung thủ</label><select id="hsA"><option value="">chọn</option>${v.ng.map(x=>`<option>${x}</option>`).join("")}</select></div>
        <div class="row"><label for="hsB">Trong cốc là</label><select id="hsB"><option value="">chọn</option>${v.uong.map(x=>`<option>${x}</option>`).join("")}</select></div>
        <button class="pri" id="hsOk">Chốt đáp án cho cả nhóm</button>`}</div>
       <button class="ghost" id="hsList">← Danh sách vụ án</button>`;
+    B.querySelectorAll("[data-gy]").forEach(b=>b.onclick=()=>{const c=+b.dataset.gy,p=+$("#gyN").value,m=$("#gyMsg");
+      if(allStars(P)<c){m.className="msg bad";m.textContent=`❌ Cần ${c} ★, bạn đang có ${allStars(P)} ★.`;return}
+      const gy=hsGoiY(v,p,c),tin=`💡 [${HS_GY.find(x=>x.c===c).ten.replace(/^\S+ /,"")} ${c}★ – vụ ${pz}] ${v.ng[p]}: "${gy}"`;
+      B.querySelectorAll("[data-gy]").forEach(x=>x.disabled=true);m.className="msg info";m.textContent="⏳ Đang hỏi…";
+      api({chat:1,phong:g.phong,gui:tin}).then(x=>{if(x&&x.ok){P.bonus["hsgy|"+Date.now()]=-c;save();$("#gySao").textContent=allStars(P);m.className="msg ok";m.innerHTML=`🗣️ <b>${esc(v.ng[p])}</b>: "${esc(gy)}"<br><span class="muted">Đã trừ ${c} ★ (còn ${allStars(P)} ★) và gửi vào chat nhóm.</span>`;
+          B.querySelectorAll("[data-gy]").forEach(y=>y.disabled=allStars(P)<+y.dataset.gy)}
+        else{m.className="msg bad";m.textContent="❌ "+((x&&x.err)||"Chưa hỏi được, không bị trừ sao.");B.querySelectorAll("[data-gy]").forEach(y=>y.disabled=allStars(P)<+y.dataset.gy)}})
+      .catch(()=>{m.className="msg bad";m.textContent="❌ Mất mạng, không bị trừ sao.";B.querySelectorAll("[data-gy]").forEach(y=>y.disabled=allStars(P)<+y.dataset.gy)})});
     const vo=$("#nvOk");if(vo)vo.onclick=()=>{const a=$("#nvA").value;if(!a)return;P.thuong=P.thuong||{};P.thuong[nk]=1;
       if(a===nv.dap){P.bonus[nk]=2;phaoBong(1500);toast("🎭 Hoàn thành nhiệm vụ riêng! +2 ★")}else toast("❌ Chưa đúng, nhiệm vụ riêng đã khóa.");save();draw(r)};
     const vai=nv.ten;
