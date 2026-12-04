@@ -169,7 +169,7 @@ const LEVELS = [
   goiY:["Để bố và bà nội, hai người chậm nhất, đi cùng một chuyến.","Người cầm đèn quay về phải là người nhanh. Cho 2 người nhanh nhất qua trước."],
   loiGiai:"Vừa đủ 17 phút: cậu bé + chị gái qua (2), cậu bé quay về (1), bố + bà nội qua (10), chị gái quay về (2), cậu bé + chị gái qua (2).",link:TT_KENH},
  {id:"1-02",khu:1,ten:"3 công tắc – 3 bóng đèn",phu:"Chỉ được mở cửa một lần",view:"88,5K",loai:"switch",
-  de:"Ngoài phòng có 3 công tắc, trong phòng kín có 3 bóng đèn. Bạn bật tắt công tắc tùy ý, chờ bao lâu cũng được, nhưng chỉ được vào phòng một lần. Hãy chỉ đúng công tắc nào điều khiển bóng nào.",
+  de:"Ngoài phòng có 3 công tắc, trong phòng kín có 3 bóng đèn. Bạn bật tắt công tắc tùy ý, chờ bao lâu cũng được, nhưng chỉ được vào phòng một lần. Vào phòng rồi bạn được nhìn và ĐƯỢC CHẠM (sờ) vào bóng đèn. Hãy chỉ đúng công tắc nào điều khiển bóng nào.",
   goiY:["Bóng đèn ngoài sáng/tắt còn cho bạn biết thêm điều gì nếu sờ vào?","Bật một công tắc thật lâu rồi tắt đi. Bóng của nó sẽ tắt nhưng vẫn nóng."],
   loiGiai:"Bật công tắc 1 chờ 10 phút rồi tắt, bật công tắc 2, rồi vào phòng. Bóng sáng là công tắc 2, bóng tắt mà nóng là công tắc 1, bóng tắt nguội là công tắc 3.",link:TT_KENH},
  {id:"1-03",khu:1,ten:"3 hộp cơm dán nhãn sai",phu:"Mở 1 hộp, đoán cả 3",view:"51,6K",loai:"boxes",
@@ -529,29 +529,34 @@ GAMES.domino=(A)=>{
 
 /* 1-02 công tắc */
 GAMES.switch=(A)=>{
-  let on,heat,entered,perm,log;
-  function reset(){on=[0,0,0];heat=[0,0,0];entered=false;perm=shuffle([0,1,2]);log=[];draw()}
+  let on,heat,entered,perm,log,touched;
+  function reset(){on=[0,0,0];heat=[0,0,0];entered=false;perm=shuffle([0,1,2]);log=[];touched=[0,0,0];draw()}
   function draw(){
-    A.innerHTML=`${roomSVG(entered?[0,1,2].map(p=>cls(perm[p])):null)}
+    A.innerHTML=`${roomSVG(entered?[0,1,2].map(p=>seen(p)):null)}
+    <div class="de"><div class="sub">💡 Gợi ý miễn phí: vào phòng rồi bạn ĐƯỢC CHẠM vào bóng đèn (bấm ✋ Sờ bóng) để biết bóng nóng hay nguội.</div></div>
+    <div class="sub">📍 ${entered?"Bạn đang ở TRONG PHÒNG. Không ra ngoài bật công tắc được nữa.":"Bạn đang ở NGOÀI CỬA. Đèn: "+on.map((v,i)=>`công tắc ${i+1} ${v?"BẬT":"TẮT"}`).join(", ")+"."}</div>
     <div class="muted">Bên ngoài cửa phòng: chạm vào công tắc để bật/tắt.</div>
     <div class="plates">${[0,1,2].map(i=>`<button class="plate" data-i="${i}" aria-label="Công tắc ${i+1}" ${entered?"disabled":""}><svg viewBox="0 0 40 56" width="44" height="62" aria-hidden="true"><rect x="2" y="2" width="36" height="52" rx="5" fill="${on[i]?"#ffd60a":"#f2f2f2"}" stroke="#000" stroke-width="2.5"/><rect x="13" y="13" width="14" height="30" rx="3" fill="#fff" stroke="#000" stroke-width="2"/><rect x="15" y="${on[i]?15:29}" width="10" height="12" rx="2" fill="#000"/></svg><b>${i+1}</b><span class="muted">${on[i]?"BẬT":"TẮT"}</span></button>`).join("")}</div>
     <div class="row"><button id="wait" ${entered?"disabled":""}>⏱ Chờ 10 phút</button><button class="pri" id="enter" ${entered?"disabled":""}>🚪 Vào phòng (1 lần)</button><button class="ghost" id="rs">↻ Làm lại</button></div>
     <div class="log">${log.length?log.join("\n"):"Nhật ký thao tác sẽ hiện ở đây."}</div><div id="room">${entered?"":'<div class="de"><div class="sub">✍️ Phần trả lời</div><div class="muted">Ô điền đáp án sẽ hiện ở đây sau khi bạn bấm “Vào phòng”. Bật tắt công tắc, chờ tuỳ ý, rồi vào phòng để xem đèn và ghép công tắc với bóng.</div></div>'}</div>`;
     A.querySelectorAll(".plate").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;on[i]^=1;log.push(`Công tắc ${i+1}: ${on[i]?"BẬT":"TẮT"}`);draw();say(`Đã ${on[i]?"bật":"tắt"} công tắc ${i+1}. Cửa phòng đang đóng nên bạn chưa thấy đèn. Chỉ khi bấm "Vào phòng" mới biết bóng nào sáng.`,"info")});
-    A.querySelector("#wait").onclick=()=>{on.forEach((v,i)=>{if(v)heat[i]=1});log.push("… chờ 10 phút …");draw()};
-    A.querySelector("#enter").onclick=()=>{entered=true;log.push("Vào phòng.");draw();say("Bạn đã vào phòng. Kéo xuống để ghép công tắc với bóng.","info");const r=A.querySelector("#room .de");r&&r.scrollIntoView({behavior:"smooth",block:"center"})};
+    A.querySelector("#wait").onclick=()=>{on.forEach((v,i)=>{heat[i]=v?1:0});log.push("… chờ 10 phút …");draw();say("Đã chờ 10 phút. Bóng đang bật thì nóng lên, bóng đang tắt thì nguội dần.","info")};
+    A.querySelector("#enter").onclick=()=>{entered=true;log.push("Vào phòng.");draw();say("Bạn đã vào phòng. Bóng nào tắt thì bấm ✋ Sờ bóng để biết nóng hay nguội, rồi ghép công tắc với bóng.","info");const r=A.querySelector("#room .de");r&&r.scrollIntoView({behavior:"smooth",block:"center"})};
     A.querySelector("#rs").onclick=reset;
     if(entered)room();
   }
   const cls=i=>on[i]?"lit":heat[i]?"warm":"cold";
+  // trạng thái người chơi nhìn thấy ở vị trí p: bóng tắt chưa sờ thì chưa biết nóng/nguội
+  const seen=p=>{const c=cls(perm[p]);return c==="lit"||touched[p]?c:"off"};
   function room(){
     // bóng ở vị trí p là của công tắc perm[p]
-    const lbl={lit:["💡","Sáng"],warm:["🔥","Tắt, còn nóng"],cold:["⚫","Tắt, nguội"]};
+    const lbl={lit:["💡","Đang sáng"],warm:["🔥","Tắt, sờ thấy CÒN NÓNG"],cold:["🧊","Tắt, sờ thấy NGUỘI"],off:["⚫","Tắt, chưa sờ"]};
     const R=A.querySelector("#room");
-    R.innerHTML=`<div class="cards">${[0,1,2].map(p=>{const c=cls(perm[p]);return`<div class="card"><b>Bóng ${"ABC"[p]}</b><div class="muted">${lbl[c][0]} ${lbl[c][1]}</div></div>`}).join("")}</div>
+    R.innerHTML=`<div class="cards">${[0,1,2].map(p=>{const c=seen(p);return`<div class="card"><b>Bóng ${"ABC"[p]}</b><div class="muted">${lbl[c][0]} ${lbl[c][1]}</div>${c==="lit"?"":touched[p]?'<div class="muted">✋ Đã sờ</div>':`<button class="touch" data-p="${p}">✋ Sờ bóng ${"ABC"[p]}</button>`}</div>`}).join("")}</div>
     <div class="de"><div class="sub">Công tắc nào điều khiển bóng nào?</div>
     ${[0,1,2].map(i=>`<div class="row"><label for="m${i}">Công tắc ${i+1} →</label><select id="m${i}"><option value="">chọn</option><option>A</option><option>B</option><option>C</option></select></div>`).join("")}
     <button class="pri" id="ok">Chốt đáp án</button></div>`;
+    R.querySelectorAll(".touch").forEach(b=>b.onclick=()=>{const p=+b.dataset.p;touched[p]=1;const c=cls(perm[p]);log.push(`Sờ bóng ${"ABC"[p]}: ${c==="warm"?"còn nóng":"nguội"}`);draw();say(`Bạn sờ bóng ${"ABC"[p]}: ${c==="warm"?"🔥 CÒN NÓNG, bóng này vừa mới tắt sau khi sáng một lúc.":"🧊 NGUỘI, bóng này chưa sáng lâu."}`,"info");const r=A.querySelector("#room .cards");r&&r.scrollIntoView({behavior:"smooth",block:"center"})});
     R.querySelector("#ok").onclick=()=>{
       const m=[0,1,2].map(i=>R.querySelector("#m"+i).value);
       if(m.some(x=>!x)||new Set(m).size<3)return say("Mỗi công tắc ghép với một bóng khác nhau.","info");
@@ -797,6 +802,8 @@ function roomSVG(st){
     if(s==="lit")L+=`<circle cx="${x}" cy="68" r="22" fill="#ffd60a" opacity=".35"/><path d="M${x-6} 70 L${x-18} 96 L${x+18} 96 L${x+6} 70Z" fill="#fff3a8" opacity=".5"/>`;
     L+=`<path d="M${x-5} 52 L${x+5} 52 L${x+15} 66 L${x-15} 66Z" fill="${shade}" stroke="#111" stroke-width="1.5"/><circle cx="${x}" cy="68" r="4.5" fill="${bulb}" stroke="#111" stroke-width="1"/>`;
     if(s==="warm")L+=`<circle cx="${x}" cy="60" r="19" fill="none" stroke="#e0001b" stroke-width="1.5" stroke-dasharray="3 3"/><text x="${x}" y="94" text-anchor="middle" font-size="10" fill="#e0001b" font-weight="700">nóng</text>`;
+    if(s==="cold")L+=`<text x="${x}" y="94" text-anchor="middle" font-size="10" fill="#1d4ed8" font-weight="700">nguội</text>`;
+    if(s==="off")L+=`<text x="${x}" y="94" text-anchor="middle" font-size="9" fill="#333" font-weight="700">✋ sờ?</text>`;
     if(s==="unk")L+=`<text x="${x}" y="92" text-anchor="middle" font-size="14" font-weight="800" fill="#555">?</text>`;
     L+=`<text x="${x}" y="112" text-anchor="middle" font-size="12" font-weight="800" fill="#111">${"ABC"[p]}</text>`;});
   const man=`<g transform="translate(62 78)"><circle cx="10" cy="8" r="7" fill="#fff" stroke="#111" stroke-width="1.5"/><path d="M3 7 Q4 0 10 0 Q17 0 17 7 Q13 3 9 4 Q5 4 3 7Z" fill="#111"/><rect x="3" y="16" width="14" height="24" rx="4" fill="#fff" stroke="#111" stroke-width="1.5"/><rect x="4" y="39" width="5" height="22" fill="#555" stroke="#111"/><rect x="11" y="39" width="5" height="22" fill="#555" stroke="#111"/></g>`;
