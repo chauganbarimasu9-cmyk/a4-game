@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#050505"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Game Tư Duy"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#8fd6f7"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Game Tư Duy"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <title>A4 Nâng Cấp Tư Duy</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
@@ -179,6 +179,84 @@ label.row{flex-wrap:nowrap;align-items:flex-start}label.row>span{min-width:0;fle
 .tbox{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel);font-size:1.8rem}.tbox b{font-size:.85rem}.tbox .sub{font-size:.85rem}
 .coinbig{display:flex;flex-direction:column;align-items:center;font-size:2.6rem}
 .z4 .zbanner{background:linear-gradient(120deg,#08324a,#0c0c12 70%)}
+/* ==== GIAO DIỆN HOẠT HÌNH (07/12/2026): trời xanh, khung trắng viền đen dày, nút vàng bóng ==== */
+:root{--bg:#9fdcf7;--panel:#fff;--line:#222;--fg:#222;--muted:#52606e;--red:#e2412b;--yellow:#ffb800;--green:#1f9d55;--cell-w:#fff;--cell-b:#3a3a3a;color-scheme:light}
+html,body{background:linear-gradient(#8fd6f7,#c9efff 60%,#e8fbff) fixed;color:var(--fg)}
+h1,h2{color:#fff;text-shadow:0 2px 0 #222,2px 0 0 #222,-2px 0 0 #222,0 -2px 0 #222,2px 2px 0 #222,-2px 2px 0 #222}
+h1 .r,h2 .r{color:#ffd93b}
+h3{color:#222}
+.sub{color:#c2410c;font-weight:700}
+.muted{color:var(--muted)}
+button{background:#fff;color:#222;border:3px solid #222;border-radius:14px;box-shadow:0 4px 0 #222;font-weight:700;transition:transform .08s}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #222}
+button.pri{background:linear-gradient(#ffe46b,#ffb800);border-color:#222;color:#222;font-weight:900}
+button.ghost{background:#fff}
+input,select{background:#fff;color:#222;border:3px solid #222;border-radius:12px}
+.de,.res,.who,.card,.tbox,.rank .r1,.bank,.bulbroom,.jug{background:#fff;border:3px solid #222;border-radius:16px;box-shadow:0 4px 0 #222}
+.de{background:#fffbe8}
+.res.lock{border-color:var(--red)}
+.hero{border-bottom:0}
+.zbanner{border:3px solid #222;box-shadow:0 4px 0 #222;background:linear-gradient(120deg,#5fd0b3,#3fb3ff)!important;color:#222}
+.z2 .zbanner{background:linear-gradient(120deg,#ffd93b,#ff9f43)!important}.z3 .zbanner{background:linear-gradient(120deg,#ff8ad8,#e2412b)!important}.z4 .zbanner{background:linear-gradient(120deg,#8fd3ff,#9b6bd6)!important}
+.zbanner .muted{color:#222}
+.lv{background:#fff}
+.lv .code .ic{background:#e9f7ff;border:2px solid #222}
+.lv.given{border-color:var(--red);background:#ffe9e6}
+.lv.done{background:#f1fff4}
+.stars,.bigstars{color:#f5a400;text-shadow:0 1px 0 #222}
+.msg.bad{color:#c81e1e}.msg.ok{color:#15803d}.msg.info{color:#b45309}
+.hint{border-left:4px solid #ffb800;color:#7a4a00;background:#fff7d6;border-radius:8px}
+.log{background:#f4f9ff;color:#222;border:2px solid #222}
+.chat{background:#f4f9ff;border:3px solid #222}.chat .cm{background:#fff;border:2px solid #cfd8e3}.chat .cm.me{border-color:#ffb800}.chat .cm.sys{background:#fff7d6;color:#7a4a00;border-color:#ffb800}
+.lucky{background:#e9ffe9;color:#145a2a;border:3px solid #222;box-shadow:0 4px 0 #222}
+.toastTop{background:#fff;color:#222;border:3px solid #222}
+.modal{background:rgba(20,40,70,.55)}.modal .box{background:#fff;color:#222;border:3px solid #222;box-shadow:0 6px 0 #222}
+.promo{background:#fff1e6;color:#9a3412;border-color:#ff7a1a}
+.ppl{background:none!important;border:3px solid transparent!important;box-shadow:none!important}.ppl.on{border-color:#ffb800!important;background:#fff7d6!important}
+.card.pick,.jug.on,.door.pick{border-color:#ffb800!important;box-shadow:0 0 0 3px #ffb800}
+.horses button.on{background:#ffd93b}
+.bdays span{background:#e6eef7}
+.grid100.bx i{background:#c98a4b;border-color:#7a5228;color:#fff}
+.fl.safe{background:#dcfce7;color:#166534;border-color:#16a34a}.fl.brk{background:#fee2e2;color:#991b1b}
+.codebox span{color:#222;border-color:#222;background:#fff}
+.slot{border-color:#222;color:#222}
+.dg{border-color:#888}
+.gap.on{background:#ffe9e6}
+.ball{border:2px solid #222!important;box-shadow:none}
+#musicBtn{background:#222;color:#ffd93b;border-color:#222}
+.battery{background:#dde6ef;border:2px solid #222}
+.hintImg svg{background:#e9f7ff}
+.heroart{border:3px solid #222;box-shadow:0 5px 0 #222}
+.tt{border:3px solid #222}
+.cell.x{border-color:#999}
+.sw{background:#cfd8e3}.sw::after{background:#fff;border:2px solid #222}
+a{color:#1d4ed8}
+.gap{box-shadow:none;border-width:2px;border-radius:6px}.cell,.grid8 td button,.dg,.slot,.fl,.ball,.sw,.ppl{box-shadow:none}
+/* cảnh hoạt hình cho màn qua sông / qua cầu */
+.xs-wrap{position:relative;width:100%;overflow:hidden;border:3px solid #222;border-radius:16px;box-shadow:0 4px 0 #222}
+.xs-sc{position:relative;width:360px;height:430px;transform-origin:0 0}
+.xs-ch{position:absolute;width:56px;height:84px;transition-property:left,top;transition-duration:.45s;transition-timing-function:ease;cursor:pointer;z-index:3}
+.xs-ch svg{width:100%;height:100%;overflow:visible}
+.xs-ch .tg{position:absolute;left:50%;top:-14px;transform:translateX(-50%);background:#fff;border:2px solid #222;border-radius:10px;font-size:11px;font-weight:900;padding:0 5px;white-space:nowrap;line-height:1.5}
+.xs-ch.on .tg{background:#ffd93b}
+.xs-ch.hop{animation:xshop .35s}@keyframes xshop{50%{transform:translateY(-14px)}}
+.xs-ch.walk svg{animation:xswalk .32s infinite}@keyframes xswalk{50%{transform:translateY(-4px) rotate(3deg)}}
+.xs-ch.dim{filter:brightness(.55) saturate(.6)}
+.xs-ch.pick svg{animation:xspick 1s ease-in-out infinite}@keyframes xspick{50%{filter:drop-shadow(0 0 6px #fff36b) drop-shadow(0 0 3px #fff36b)}}
+.xs-ch.angry{animation:xsangry .4s infinite}@keyframes xsangry{0%,100%{transform:rotate(-8deg) scale(1.1)}50%{transform:rotate(8deg) scale(1.15)}}
+.xs-ch.scared{animation:xsscared .2s infinite}@keyframes xsscared{50%{transform:translateX(3px)}}
+.xs-raft{position:absolute;width:96px;height:44px;top:236px;transition:left 1.1s ease-in-out}
+.xs-raft.bob{animation:xsbob 1.6s ease-in-out infinite}@keyframes xsbob{50%{transform:translateY(3px) rotate(1deg)}}
+.xs-light{position:absolute;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,150,.55),rgba(255,230,120,.18) 55%,transparent 70%);transition-property:left,top;transition-timing-function:linear;pointer-events:none;z-index:2}
+.xs-torch{position:absolute;width:34px;height:20px;transition-property:left,top;transition-timing-function:linear;z-index:4;pointer-events:none}
+.xs-boom{position:absolute;font-size:40px;pointer-events:none;animation:xsboom .8s forwards;z-index:5}@keyframes xsboom{from{transform:scale(.2);opacity:1}to{transform:scale(1.8);opacity:0}}
+.xs-st{font-weight:900;font-size:14px;background:#222;color:#ffd93b;border-radius:20px;padding:5px 14px;text-align:center;align-self:center;max-width:100%}
+.xs-st.flash{background:#e2412b;color:#fff}
+.xs-bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.xs-go{font-size:19px!important;padding:10px 26px!important;letter-spacing:1px}
+.xs-bat{display:flex;align-items:center;gap:8px;font-weight:900}
+.xs-bat .cl{flex:1;height:20px;border:3px solid #222;border-radius:6px;padding:2px;background:#fff}
+.xs-bat .cl i{display:block;height:100%;border-radius:3px;background:#5be36b;transition:width .6s}
 </style>
 
 <div class="wrap" id="app"></div>
@@ -1312,16 +1390,31 @@ GAMES.poison=(A)=>{
 
 /* Nhân vật vẽ bằng SVG (tự vẽ, không dùng ảnh của kênh) */
 function fig(k,c="#f2f2f2",h=56){
-  const sc={kid:.7,girl:.85,granny:.9}[k]||1; let p="";
-  if(k==="girl")p+=`<path d="M10 14 Q20 -4 30 14 L32 30 L8 30Z" fill="#7a7a7a"/>`;
-  p+=`<circle cx="20" cy="12" r="8" fill="${c}"/><circle cx="17" cy="12" r="1.3" fill="#000"/><circle cx="23" cy="12" r="1.3" fill="#000"/>`;
-  if(k==="man"||k==="kid")p+=`<path d="M12 10 Q12 2 20 3 Q28 2 28 10 Q24 6 20 7 Q15 6 12 10Z" fill="#555"/>`;
-  if(k==="granny")p+=`<circle cx="20" cy="3" r="4" fill="#9a9a9a"/><path d="M33 34 L35 63" stroke="${c}" stroke-width="2.5"/>`;
-  if(k==="guard")p+=`<rect x="10" y="0" width="20" height="6" rx="1.5" fill="#ff2d3d"/>`;
-  p+=k==="girl"?`<path d="M20 21 L8 47 L32 47Z" fill="${c}"/>`:`<rect x="11" y="21" width="18" height="25" rx="6" fill="${c}"/>`;
-  p+=`<path d="M11 26 L5 40 M29 26 L${k==="granny"?33:35} ${k==="granny"?34:40}" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`;
-  p+=`<rect x="13" y="44" width="5" height="19" rx="2.5" fill="${c}"/><rect x="22" y="44" width="5" height="19" rx="2.5" fill="${c}"/>`;
-  return `<svg class="fig" viewBox="0 0 40 64" style="height:${Math.round(h*sc)}px" aria-hidden="true">${p}</svg>`;
+  /* Nhân vật chibi tô màu, viền đen (07/12/2026). Màu xám cũ đổi thành màu tươi theo độ sáng để các nhân vật vẫn khác nhau. */
+  const sc={kid:.72,girl:.86,granny:.9}[k]||1;
+  const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);let col=c;
+  if(m&&m[1]===m[2]&&m[2]===m[3]){const v=parseInt(m[1],16);
+    const DEF={man:"#4c7bd9",kid:"#3fb3ff",girl:"#ff8ad8",granny:"#9b6bd6",guard:"#3a4a6b"};
+    col=v>=0xf0?DEF[k]||"#4c7bd9":v>=0xd0?(k==="guard"?"#2f6b4f":"#ffc83d"):v>=0xc8?"#5bc26a":v>=0xb0?"#ff8a3d":v>=0x90?(k==="guard"?"#7a2e2e":"#e2412b"):"#6b7280"}
+  else if(c==="#e8c39a")col="#3fb3ff";
+  const S='stroke="#222" stroke-width="1.8" stroke-linejoin="round"';let p="";
+  if(k==="girl")p+=`<path d="M8 13 Q20 -6 32 13 L33 30 L7 30Z" fill="#5a3418" ${S}/>`;
+  if(k==="granny")p+=`<path d="M34 30 L36 63" stroke="#7a5228" stroke-width="3"/>`;
+  // thân
+  p+=k==="girl"?`<path d="M20 22 L7 52 L33 52Z" fill="${col}" ${S}/>`:`<rect x="10" y="23" width="20" height="25" rx="7" fill="${col}" ${S}/>`;
+  if(k==="guard")p+=`<path d="M10 36 h20" stroke="#e2412b" stroke-width="3"/>`;
+  p+=`<path d="M11 28 L5 41 M29 28 L${k==="granny"?34:35} ${k==="granny"?32:41}" stroke="#222" stroke-width="5" stroke-linecap="round"/><path d="M11 28 L5 41 M29 28 L${k==="granny"?34:35} ${k==="granny"?32:41}" stroke="#ffe0c2" stroke-width="2.6" stroke-linecap="round"/>`;
+  p+=`<rect x="12.5" y="46" width="6" height="16" rx="3" fill="#333" ${S}/><rect x="21.5" y="46" width="6" height="16" rx="3" fill="#333" ${S}/>`;
+  // đầu to
+  p+=`<circle cx="20" cy="13" r="11" fill="#ffe0c2" ${S}/>`;
+  if(k==="man")p+=`<path d="M9 11 Q9 1 20 2 Q31 1 31 11 Q26 6 20 7 Q13 6 9 11Z" fill="#222"/>`;
+  if(k==="kid")p+=`<path d="M9 10 Q20 -4 31 10Z" fill="#e2412b" ${S}/><path d="M30 9 h6" stroke="#e2412b" stroke-width="3"/>`;
+  if(k==="girl")p+=`<path d="M9 11 Q20 -2 31 11 Q26 5 20 7 Q14 5 9 11Z" fill="#5a3418"/><circle cx="31" cy="5" r="3" fill="#ffd93b" ${S}/>`;
+  if(k==="granny")p+=`<path d="M9 11 Q20 -2 31 11 Q20 6 9 11Z" fill="#eee" ${S}/><circle cx="20" cy="1.5" r="4" fill="#eee" ${S}/>`;
+  if(k==="guard")p+=`<path d="M9 10 Q20 -4 31 10 Q20 6 9 10Z" fill="#222"/><path d="M9 16 h22 q-2 8 -11 8 q-9 0 -11 -8z" fill="#e2412b" ${S}/><path d="M13 9 l5 2 M27 9 l-5 2" stroke="#222" stroke-width="1.8"/>`;
+  p+=`<circle cx="16" cy="13" r="1.7" fill="#222"/><circle cx="24" cy="13" r="1.7" fill="#222"/>`;
+  if(k!=="guard")p+=`<path d="M17 18 q3 2.4 6 0" stroke="#222" stroke-width="1.5" fill="none"/><circle cx="13" cy="17" r="2" fill="#ff9b9b" opacity=".6"/><circle cx="27" cy="17" r="2" fill="#ff9b9b" opacity=".6"/>`;
+  return `<svg class="fig" viewBox="0 -2 40 66" style="height:${Math.round(h*sc)}px;overflow:visible" aria-hidden="true">${p}</svg>`;
 }
 
 /* Căn phòng 3 bóng đèn (màn 3 công tắc). st = null khi chưa vào phòng */
@@ -2133,5 +2226,105 @@ const MUSIC=(()=>{
 })();
 
 syncNow();curUser()?showMap():showLogin();
+/* ===== Màn 1-01 & 2-06 kiểu hoạt hình (07/12/2026): chạm người, bấm nút vàng, cập bờ tự xuống ===== */
+const XS={
+  fit(w,sc,H){const f=()=>{const W=w.clientWidth||340,s=W/360;sc.style.transform=`scale(${s})`;w.style.height=H*s+"px"};f();
+    if(window.ResizeObserver){const ro=new ResizeObserver(f);ro.observe(w)}},
+  pos(e,x,y){e.style.left=x+"px";e.style.top=y+"px"},
+  hop(e){e.classList.remove("hop");void e.offsetWidth;e.classList.add("hop")},
+  st(A){let t;return{el:A.querySelector(".xs-st"),base:"",set(s){this.base=s;if(!this.el.classList.contains("flash"))this.el.textContent=s},
+    flash(s,ms){const e=this.el;e.textContent=s;e.classList.remove("flash");void e.offsetWidth;e.classList.add("flash");clearTimeout(t);t=setTimeout(()=>{e.classList.remove("flash");e.textContent=this.base},ms||2400)}}}
+};
+const XS_MER=`<svg viewBox="0 0 56 84"><g stroke="#222" stroke-width="2.4" stroke-linejoin="round"><path d="M12 46 q16 -10 32 0 l4 32 h-40z" fill="#ffc83d"/><path d="M28 40 v38" stroke-width="2"/><path d="M14 60 h28" stroke="#e2412b" stroke-width="4"/><circle cx="28" cy="28" r="15" fill="#ffe0c2"/><path d="M12 20 q16 -18 32 0 z" fill="#b5352a"/><rect x="10" y="18" width="36" height="5" rx="2" fill="#222"/><ellipse cx="44" cy="62" rx="7" ry="8" fill="#f2c14e"/></g><circle cx="23" cy="29" r="2.2" fill="#222"/><circle cx="33" cy="29" r="2.2" fill="#222"/><path d="M24 36 q4 3 8 0" stroke="#222" stroke-width="2" fill="none"/><circle cx="18" cy="34" r="3" fill="#ff9b9b" opacity=".6"/><circle cx="38" cy="34" r="3" fill="#ff9b9b" opacity=".6"/><text x="44" y="66" font-size="9" text-anchor="middle" font-weight="900">$</text></svg>`;
+const XS_ROB=`<svg viewBox="0 0 56 84"><g stroke="#222" stroke-width="2.4" stroke-linejoin="round"><path d="M12 46 q16 -10 32 0 l4 32 h-40z" fill="#3a4a6b"/><path d="M12 62 h32" stroke="#c0392b" stroke-width="4"/><circle cx="28" cy="28" r="15" fill="#ffe0c2"/><path d="M13 24 q15 -20 30 0 q-15 -6 -30 0z" fill="#222"/><path d="M13 32 h30 q-2 12 -15 12 q-13 0 -15 -12z" fill="#c0392b"/><path d="M43 26 l8 -4 l-2 8z" fill="#c0392b"/><path d="M46 50 l6 -14" stroke-width="3"/></g><path d="M19 22 l8 3 M37 22 l-8 3" stroke="#222" stroke-width="2.4"/><circle cx="23" cy="28" r="2.2" fill="#222"/><circle cx="33" cy="28" r="2.2" fill="#222"/></svg>`;
+GAMES.river=(A)=>{
+  const PP=[1,1,1,0,0,0].map(m=>({m}));
+  const RAFTX=[118,166],SLOT={0:[[6,110],[56,110],[6,200],[56,200],[6,290],[56,290]],1:[[250,110],[300,110],[250,200],[300,200],[250,290],[300,290]]};
+  A.innerHTML=`<div class="xs-st"></div><div class="xs-wrap"><div class="xs-sc">
+  <svg width="360" height="430" viewBox="0 0 360 430" style="position:absolute;left:0;top:0"><rect width="360" height="70" fill="#a8e4ff"/>
+  <path d="M0 58 q30 -26 60 -6 q25 -22 55 -4 q30 -20 60 0 q30 -24 65 -2 q30 -18 60 0 q30 -20 60 -4 V75 H0Z" fill="#5fb7a7"/><rect y="66" width="360" height="364" fill="#4ccfb3"/><path d="M0 66 h360" stroke="#222" stroke-width="3"/>
+  <g fill="#3bb89c"><ellipse cx="40" cy="380" rx="30" ry="8"/><ellipse cx="320" cy="140" rx="26" ry="7"/><ellipse cx="300" cy="370" rx="34" ry="9"/></g>
+  <path d="M115 66 C105 160 125 260 108 430 H252 C236 260 256 160 245 66Z" fill="#2ea3f2" stroke="#222" stroke-width="3"/>
+  <g stroke="#bfe9ff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"><path d="M150 110 q10 -6 20 0"/><path d="M190 170 q10 -6 20 0"/><path d="M140 320 q10 -6 20 0"/><path d="M200 380 q10 -6 20 0"/></g>
+  <text x="56" y="412" text-anchor="middle" font-size="13" font-weight="900" fill="#1d5e4f">BỜ TRÁI</text><text x="305" y="412" text-anchor="middle" font-size="13" font-weight="900" fill="#1d5e4f">BỜ PHẢI</text></svg>
+  <div class="xs-raft bob"><svg viewBox="0 0 96 44" width="96" height="44"><g stroke="#222" stroke-width="2.5"><rect x="4" y="12" width="88" height="22" rx="6" fill="#c98a4b"/><path d="M18 12v22M33 12v22M48 12v22M63 12v22M78 12v22" stroke-width="2"/></g><path d="M4 38 q12 6 24 0 t24 0 t24 0 t20 0" stroke="#e8f7ff" stroke-width="3" fill="none"/></svg></div>
+  </div></div><div class="xs-bar"><button id="xrs">↻ Làm lại</button><button class="pri xs-go" id="xgo">XUẤT PHÁT</button></div><div class="log" id="xlog">Các chuyến bè sẽ hiện ở đây.</div>`;
+  const w=A.querySelector(".xs-wrap"),sc=A.querySelector(".xs-sc"),raft=A.querySelector(".xs-raft"),S=XS.st(A);XS.fit(w,sc,430);
+  const els=PP.map((p,i)=>{const d=document.createElement("div");d.className="xs-ch";d.innerHTML=p.m?XS_MER:XS_ROB;d.onclick=()=>tap(i);sc.appendChild(d);return d});
+  let side,boat,onb,trips,busy,over,log;
+  function reset(){side=Array(6).fill(0);boat=0;onb=[];trips=0;busy=0;over=0;log=[];els.forEach(e=>e.classList.remove("angry","scared"));say("");place()}
+  function place(){raft.style.left=RAFTX[boat]+"px";
+    PP.forEach((p,i)=>{const e=els[i],k=onb.indexOf(i);if(k>=0)XS.pos(e,RAFTX[boat]+k*40,172);else XS.pos(e,...SLOT[side[i]][i]);
+      e.classList.toggle("dim",k<0&&side[i]!==boat);e.classList.toggle("pick",!busy&&!over&&!onb.length&&side[i]===boat)});
+    S.set(`🛶 Bè đang ở ${boat?"BỜ PHẢI":"BỜ TRÁI"} · trên bè ${onb.length}/2 · ${trips} chuyến`);
+    A.querySelector("#xgo").disabled=!!(busy||over);A.querySelector("#xlog").textContent=log.length?log.join("\n"):"Các chuyến bè sẽ hiện ở đây."}
+  function tap(i){if(busy||over)return;
+    if(onb.includes(i))onb=onb.filter(x=>x!==i);
+    else{if(side[i]!==boat)return S.flash(`⚠️ Bè đang ở ${boat?"bờ phải":"bờ trái"}, chọn người ở bờ đó.`);if(onb.length>=2)return S.flash("⚠️ Bè chỉ chở được 2 người!");onb.push(i)}
+    XS.hop(els[i]);place()}
+  A.querySelector("#xrs").onclick=reset;
+  A.querySelector("#xgo").onclick=()=>{if(busy||over)return;if(!onb.length)return S.flash("⚠️ Cần ít nhất 1 người chèo bè!");
+    busy=1;const nb=1-boat,m=onb.filter(i=>PP[i].m).length,c=onb.length-m;
+    log.push(`${m?m+" thương nhân ":""}${m&&c?"+ ":""}${c?c+" cướp ":""}${nb?"sang bờ phải":"về bờ trái"}`);
+    onb.forEach(i=>side[i]=nb);boat=nb;trips++;raft.classList.remove("bob");place();
+    setTimeout(()=>{raft.classList.add("bob");onb=[];busy=0;
+      for(const b of[0,1]){const ids=PP.map((p,i)=>i).filter(i=>side[i]===b),M=ids.filter(i=>PP[i].m),C=ids.filter(i=>!PP[i].m);
+        if(M.length&&C.length>M.length){over=1;place();C.forEach(i=>els[i].classList.add("angry"));M.forEach(i=>{els[i].classList.add("scared");const x=document.createElement("div");x.className="xs-boom";x.textContent="💥";x.style.left=els[i].style.left;x.style.top=els[i].style.top;sc.appendChild(x);setTimeout(()=>x.remove(),900)});
+          S.flash("😱 Cướp ra tay rồi! Bấm ↻ Làm lại.",4000);return wrong(`Ở ${b?"bờ phải":"bờ trái"} có ${C.length} cướp mà chỉ ${M.length} thương nhân. Cướp ra tay rồi! Bấm ↻ Làm lại nhé.`)}}
+      place();if(side.every(x=>x)){over=1;place();return win(`Cả 6 người qua sông sau ${trips} chuyến.`)}
+      S.flash(`👉 Đã cập ${boat?"bờ phải":"bờ trái"}, mọi người xuống bè. Chạm chọn 1–2 người ở bờ này lên bè.`,3200)},1150)};
+  reset();
+};
+const XS_FAM=(()=>{const S=b=>`<svg viewBox="0 0 56 84"><g stroke="#222" stroke-width="2.4" stroke-linejoin="round">${b}</g></svg>`,EY=y=>`<circle cx="23" cy="${y}" r="2.2" fill="#222" stroke="none"/><circle cx="33" cy="${y}" r="2.2" fill="#222" stroke="none"/>`;
+ return[S(`<path d="M17 50 h22 l2 20 h-26z" fill="#3fb3ff"/><path d="M19 70 v10 M37 70 v10" stroke-width="4"/><circle cx="28" cy="36" r="14" fill="#ffe0c2"/><path d="M14 32 q14 -18 28 0 z" fill="#e2412b"/><path d="M40 31 h8" stroke-width="4" stroke="#e2412b"/>${EY(37)}<path d="M24 43 q4 3 8 0" fill="none" stroke-width="2"/>`),
+ S(`<path d="M44 26 q10 14 2 26" fill="none" stroke="#5a3418" stroke-width="7"/><path d="M14 46 q14 -6 28 0 l6 28 h-40z" fill="#ff8ad8"/><circle cx="28" cy="30" r="15" fill="#ffe0c2"/><path d="M13 28 q15 -24 30 0 q-6 -10 -15 -6 q-9 -4 -15 6z" fill="#5a3418"/><circle cx="44" cy="24" r="4" fill="#ffd93b"/>${EY(31)}<path d="M24 38 q4 3 8 0" fill="none" stroke-width="2"/>`),
+ S(`<path d="M10 46 q18 -10 36 0 l2 30 h-40z" fill="#4c7bd9"/><path d="M28 40 l-4 10 l4 18 l4 -18z" fill="#e2412b" stroke-width="1.6"/><circle cx="28" cy="27" r="15" fill="#ffe0c2"/><path d="M13 24 q2 -14 15 -14 q13 0 15 14 q-6 -6 -15 -6 q-9 0 -15 6z" fill="#222"/><circle cx="23" cy="28" r="5" fill="none" stroke-width="2"/><circle cx="33" cy="28" r="5" fill="none" stroke-width="2"/>${EY(28)}<path d="M23 37 h10" stroke-width="2"/>`),
+ S(`<path d="M48 42 v38" stroke="#7a5228" stroke-width="4"/><path d="M12 48 q16 -8 32 0 l4 30 h-40z" fill="#9b6bd6"/><path d="M14 58 h28" stroke="#fff" stroke-width="2"/><circle cx="28" cy="31" r="15" fill="#ffe0c2"/><path d="M13 28 q15 -20 30 0 q-15 -8 -30 0z" fill="#e9e9e9"/><circle cx="28" cy="13" r="6" fill="#e9e9e9"/><path d="M21 31 q2 -2 4 0 M31 31 q2 -2 4 0" fill="none" stroke-width="2"/><path d="M24 39 q4 3 8 0" fill="none" stroke-width="2"/>`)]})();
+GAMES.bridge=(A)=>{
+  const PP=[{n:"Cậu bé",t:1},{n:"Chị gái",t:2},{n:"Bố",t:5},{n:"Bà nội",t:10}],LIM=17,SEC=.32;
+  const SLOT=[[[4,172],[50,172],[4,270],[50,270]],[[256,172],[302,172],[256,270],[302,270]]],BR=[[92,178],[214,178]];
+  A.innerHTML=`<div class="xs-bat">🔦<div class="cl"><i id="xpin"></i></div><span id="xpt">17'</span><span>⏱ <b id="xclk">0'</b></span></div><div class="xs-st"></div>
+  <div class="xs-wrap"><div class="xs-sc" style="height:420px"><svg width="360" height="420" viewBox="0 0 360 420" style="position:absolute;left:0;top:0">
+  <defs><linearGradient id="xsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141b45"/><stop offset="1" stop-color="#34407d"/></linearGradient></defs><rect width="360" height="420" fill="url(#xsky)"/>
+  <circle cx="300" cy="50" r="24" fill="#fff6c9" stroke="#222" stroke-width="3"/><g fill="#fff"><circle cx="40" cy="30" r="1.6"/><circle cx="90" cy="60" r="1.3"/><circle cx="150" cy="25" r="1.8"/><circle cx="210" cy="70" r="1.2"/><circle cx="250" cy="20" r="1.5"/><circle cx="20" cy="100" r="1.2"/><circle cx="180" cy="110" r="1.5"/></g>
+  <path d="M0 130 q40 -30 80 -10 q40 -25 90 -5 q50 -30 100 0 q50 -25 90 -5 V200 H0Z" fill="#26306a"/>
+  <path d="M0 255 H104 L96 300 L110 360 L92 420 H0Z" fill="#3b2f4a" stroke="#222" stroke-width="3"/><path d="M360 255 H256 L266 310 L250 360 L268 420 H360Z" fill="#3b2f4a" stroke="#222" stroke-width="3"/>
+  <path d="M0 255 H104 M256 255 H360" stroke="#4f7a4a" stroke-width="10"/>
+  <g stroke="#222" stroke-width="2.5"><path d="M100 222 Q180 262 260 222" fill="none" stroke="#a8763e" stroke-width="4"/><path d="M100 256 Q180 278 260 256" fill="none" stroke="#a8763e" stroke-width="5"/>
+  <g fill="#c98a4b">${[104,120,136,152,168,184,200,216,232,246].map((x,i)=>`<rect x="${x}" y="${252+[0,5,9,12,13,13,11,8,4,0][i]}" width="12" height="9"/>`).join("")}</g><path d="M100 210 v50 M260 210 v50" stroke="#7a5228" stroke-width="7"/></g>
+  <text x="50" y="408" text-anchor="middle" font-size="13" font-weight="900" fill="#c9d2ff">BỜ BÊN NÀY</text><text x="310" y="408" text-anchor="middle" font-size="13" font-weight="900" fill="#c9d2ff">BỜ BÊN KIA</text></svg>
+  <div class="xs-light"></div><div class="xs-torch"><svg viewBox="0 0 34 20" width="34" height="20"><g stroke="#222" stroke-width="2"><rect x="2" y="6" width="16" height="8" rx="2" fill="#e2412b"/><path d="M18 4 h6 v12 h-6z" fill="#bbb"/></g><path d="M24 4 L34 0 V20 L24 16Z" fill="#fff36b" opacity=".85"/></svg></div>
+  </div></div><div class="xs-bar"><button id="xrs">↻ Làm lại</button><button class="pri xs-go" id="xgo">QUA CẦU</button></div><div class="log" id="xlog"></div>`;
+  const w=A.querySelector(".xs-wrap"),sc=A.querySelector(".xs-sc"),light=A.querySelector(".xs-light"),tor=A.querySelector(".xs-torch"),S=XS.st(A),q=s=>A.querySelector(s);XS.fit(w,sc,420);
+  const els=PP.map((p,i)=>{const d=document.createElement("div");d.className="xs-ch";d.innerHTML=XS_FAM[i]+`<span class="tg">${p.t} phút</span>`;d.onclick=()=>tap(i);sc.appendChild(d);return d});
+  let side,torch,time,sel,busy,over,hist;
+  const dur=s=>[...els,light,tor].forEach(e=>e.style.transitionDuration=s+"s");
+  const torchAt=(x,y)=>{XS.pos(tor,x,y);XS.pos(light,x-80,y-90)};
+  function bat(){const l=Math.max(0,LIM-time);q("#xpin").style.width=l/LIM*100+"%";q("#xpin").style.background=l>8?"#5be36b":l>3?"#ffb800":"#e2412b";q("#xpt").textContent=l+"'";q("#xclk").textContent=time+"'"}
+  function reset(){side=[0,0,0,0];torch=0;time=0;sel=[];busy=0;over=0;hist=[];say("");dur(0);place();requestAnimationFrame(()=>requestAnimationFrame(()=>dur(.35)))}
+  function place(){PP.forEach((p,i)=>{const e=els[i],k=sel.indexOf(i);
+      if(k>=0)XS.pos(e,BR[torch][0]+(torch?k*34-34:-k*34),BR[torch][1]);else XS.pos(e,...SLOT[side[i]][i]);
+      e.classList.toggle("on",k>=0);e.classList.toggle("dim",side[i]!==torch);e.classList.toggle("pick",!busy&&!over&&!sel.length&&side[i]===torch)});
+    if(!busy){if(sel.length){const e=els[sel[0]];torchAt(parseFloat(e.style.left)+30,parseFloat(e.style.top)+44)}else torchAt(torch?250:78,238)}
+    bat();const d=sel.length?Math.max(...sel.map(i=>PP[i].t)):0;
+    q("#xgo").textContent=(torch?"QUAY VỀ":"QUA CẦU")+(d?` (${d}')`:"");q("#xgo").disabled=!!(busy||over);
+    S.set(`🔦 Đèn pin đang ở ${torch?"BỜ BÊN KIA":"BỜ BÊN NÀY"} · chọn 1–2 người ${torch?"cầm đèn quay về":"cầm đèn qua cầu"}`);
+    q("#xlog").textContent=hist.length?hist.join("\n"):"Các chuyến qua cầu sẽ hiện ở đây."}
+  function tap(i){if(busy||over)return;
+    if(sel.includes(i))sel=sel.filter(x=>x!==i);
+    else{if(side[i]!==torch)return S.flash(torch?"⚠️ Đèn pin đang ở bờ bên kia. Phải có người cầm đèn quay về đón.":"⚠️ Đèn pin đang ở bờ bên này.");if(sel.length>=2)return S.flash("⚠️ Cầu chỉ chịu được 2 người!");sel.push(i)}
+    XS.hop(els[i]);place()}
+  q("#xrs").onclick=reset;
+  q("#xgo").onclick=()=>{if(busy||over)return;if(!sel.length)return S.flash(torch?"⚠️ Chọn 1–2 người ở bờ bên kia cầm đèn quay về.":"⚠️ Chọn 1–2 người cầm đèn qua cầu.");
+    const d=Math.max(...sel.map(i=>PP[i].t)),nb=1-torch,g=[...sel],t0=time;busy=1;dur(d*SEC);
+    g.forEach((i,k)=>{els[i].classList.add("walk");XS.pos(els[i],BR[nb][0]+(nb?k*34:34-k*34),BR[nb][1])});torchAt(BR[nb][0]+(nb?30:64),222);
+    const iv=setInterval(()=>{if(time<t0+d){time++;bat()}},SEC*1000);
+    setTimeout(()=>{clearInterval(iv);time=t0+d;dur(.35);g.forEach(i=>{side[i]=nb;els[i].classList.remove("walk")});
+      hist.push(`${g.map(i=>PP[i].n).join(" + ")} ${nb?"qua cầu":"quay về"}: ${d} phút (tổng ${time})`);torch=nb;sel=[];busy=0;place();
+      if(time>LIM){over=1;place();S.flash("🔦💤 Hết pin rồi! Bấm ↻ Làm lại.",4000);return wrong(`Đèn pin tắt ở phút 17, cả nhà còn kẹt lại. Bạn cần ${time} phút. Bấm ↻ Làm lại nhé.`)}
+      if(side.every(x=>x)){over=1;place();return win(`Cả nhà qua cầu sau ${time} phút.`)}
+      S.flash(`👉 Đã tới ${torch?"bờ bên kia":"bờ bên này"}. Chọn 1–2 người ở đây cầm đèn ${torch?"quay về đón":"qua cầu"}.`,3000)},d*SEC*1000+80)};
+  reset();
+};
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body></html>
